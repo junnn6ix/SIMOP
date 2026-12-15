@@ -38,3 +38,5 @@ playwright/.cache/
 .DS_Store
 Thumbs.db
 
+# Sensitive Files
+chat-export.md
