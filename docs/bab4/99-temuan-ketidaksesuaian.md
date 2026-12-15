@@ -20,21 +20,20 @@ Dokumen ini menggabungkan seluruh temuan ketidaksesuaian faktual antara kode sum
 
 ---
 
-## 2. Temuan TK-02: Penangguhan Otomatisasi Bot WhatsApp dan Cron Job Pengingat PBG (Fase 4)
+## 2. Temuan TK-02: Aktivasi & Evolusi Otomatisasi Bot WhatsApp serta Cron Job Pengingat PBG (Fase 4 → Fase 4b)
 
 - **Deskripsi Masalah**:
-  Terdapat klaim bahwa sistem memiliki bot pengirim pesan WhatsApp otomatis (Fonnte API Gateway) yang berjalan harian melalui penjadwal latar belakang (*cron job*) untuk mengingatkan pemohon retribusi PBG yang jatuh tempo pada H-3.
+  Pada Fase 4 awal, fitur otomatisasi pengiriman pesan WhatsApp (Fonnte API Gateway) dan jadwal cron sempat ditangguhkan sementara (*suspended*) agar pengembangan fokus pada validasi data retribusi PBG. Pada **Fase 4b**, fitur tersebut telah diaktifkan dan diimplementasikan penuh; sehingga draf laporan yang masih menyebutnya "ditangguhkan" atau sebaliknya mengklaim fitur bot dua arah (webhook balasan pemohon) perlu diselaraskan dengan implementasi aktual.
 - **Bukti di Kode Sumber**:
-  - Berkas `docs/DECISIONS.md` baris 121–128 secara eksplisit mencatat:
-    > *"Sesuai arahan, fitur otomatisasi WhatsApp pada Fase 4 **ditangguhkan sementara** demi fokus pada stabilitas data retribusi PBG dan verifikasi domain: Komponen yang Ditangguhkan (TIDAK DIBUAT): 1. Route Handler `/api/cron/pbg-reminder` dan jadwal cron `vercel.json`. 2. Abstraksi `WaSender`, implementasi `FonnteWaSender`, `ConsoleWaSender`, `FONNTE_TOKEN`, dan `CRON_SECRET`."*
-  - Berkas `vercel.json` baris 1–6 membuktikan **tidak ada konfigurasi cron scheduler**.
-  - Berkas `.env.example` baris 39–44 memberikan catatan: `[CATATAN: Fitur bot WhatsApp dan Cron ditangguhkan sementara pada Fase 4]`.
-  - Tabel `notifikasi_log` ([src/db/schema/domain.ts:132](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/domain.ts#L132)) dan `pengaturan` ([src/db/schema/domain.ts:160](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/domain.ts#L160)) memang ada di skema basis data, tetapi tidak memiliki kode pengiriman aktif (berstatus `[SKEMA SAJA / TIDAK TERHUBUNG]`).
+  - Berkas [`docs/DECISIONS.md`](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/docs/DECISIONS.md#L121-L165) mencatat pencabutan penangguhan pada Fase 4b: implementasi endpoint `POST https://api.fonnte.com/send` (`FonnteWaSender` + fallback `ConsoleWaSender` dry-run di `src/lib/wa.ts`), orkestrasi idempoten `runPbgReminder` (`src/modules/pbg/lib/reminder.ts`), serta Route Handler `GET /api/cron/pbg-reminder` (`src/app/api/cron/pbg-reminder/route.ts`).
+  - Berkas `vercel.json` memuat jadwal cron `"0 2 * * *"` (09.00 WIB).
+  - Tabel `notifikasi_log` (`src/db/schema/domain.ts:132`) dan `pengaturan` (`src/db/schema/domain.ts:160`) telah terhubung aktif dengan perluasan enum pada migrasi `drizzle/0005_pale_rawhide_kid.sql` (`MANUAL`, `DRY_RUN`, `PENDING`).
+  - Ruang lingkup yang sengaja belum dikerjakan (*deferred*): webhook bot dua arah (balasan masuk pemohon) dan pengingat jadwal tugas harian pegawai via WhatsApp.
 - **Dampak terhadap Laporan**:
-  Mengklaim fitur bot WhatsApp dan cron otomatisasi sebagai fitur berjalan pada Kebutuhan Fungsional merupakan bentuk fabrikasi data.
+  Menulis bahwa bot WhatsApp & cron PBG tidak ada di kode menjadi tidak akurat; sebaliknya, mengklaim adanya bot interaktif dua arah juga tidak sesuai dengan fakta kode.
 - **Rekomendasi**:
-  1. Tandai fitur bot pengirim WhatsApp dan cron pengingat PBG sebagai `[DITANGGUHKAN SEMENTARA DI FASE 4]`.
-  2. Pada Bab 4, jelaskan bahwa fitur deteksi tagihan PBG jatuh tempo $\le 3$ hari tetap berjalan penuh di tingkat kueri SQL (`getPbgDueSoon` dan filter antarmuka `/admin/pbg`), namun aksi penagihan atau komunikasi kontak dilakukan secara manual oleh administrator dinas.
+  1. Laporkan pengingat retribusi PBG otomatis (cron H-3) dan pengiriman manual sebagai fitur aktif (FR-21 & FR-22) dengan mekanisme *dry-run* otomatis bila `FONNTE_TOKEN` kosong atau toggle nonaktif.
+  2. Jelaskan secara jujur bahwa komunikasi WhatsApp bersifat satu arah (*outbound notification*), sedangkan balasan interaktif dua arah belum diimplementasikan.
 
 ---
 
@@ -186,7 +185,7 @@ Dokumen ini menggabungkan seluruh temuan ketidaksesuaian faktual antara kode sum
 | Kode Temuan | Objek Temuan | Kondisi di Kode Nyata | Status Penyelarasan Bab 4 |
 | :--- | :--- | :--- | :--- |
 | **TK-01** | Backend & ORM | Next.js 16 Server Actions + Drizzle ORM | Diselaraskan penuh pada Bab 4 (00-inventaris.md & 01-analisis-sistem.md). |
-| **TK-02** | Bot WA & Cron PBG | Ditangguhkan sementara pada Fase 4 | Ditandai transparan sebagai fitur yang ditangguhkan. |
+| **TK-02** | Bot WA & Cron PBG | Aktif satu arah di Fase 4b (`FonnteWaSender`, `ConsoleWaSender`, `/api/cron/pbg-reminder`) | Diselaraskan penuh sebagai FR-21 & FR-22 (outbound only). |
 | **TK-03** | Enum `jadwal_status` | Status `DITOLAK` pasif; transisi kembali ke `BELUM_DIKERJAKAN` | Dimodelkan akurat pada State Machine Diagram Gambar 4.7. |
 | **TK-04** | Hapus Pegawai | Menerapkan *soft-deactivation* atomik (`togglePegawaiStatusAction`) | Dirumuskan sebagai FR-05 (Pengubahan Status Keaktifan Akun). |
 | **TK-05** | Kolom Jadwal Tanggal | Menggunakan kolom tanggal kanonikal `tanggal date` (WIB) | Dimodelkan akurat pada Kamus Data Tabel 4.37. |

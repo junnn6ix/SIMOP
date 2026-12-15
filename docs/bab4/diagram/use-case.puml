@@ -8,41 +8,71 @@ left to right direction
 
 actor "Administrator\n(Admin)" as Admin
 actor "Pegawai\n(Staf Dinas)" as Pegawai
+actor "Cron Scheduler\n(Sistem)" as Cron
 
 rectangle "Sistem Informasi Operasional & Pelayanan (SIMOP DPMPTSP)" {
-  usecase "UC-01 Autentikasi Masuk Akun\n(Sign-In)" as UC01
-  usecase "UC-02 Kelola Data & Akun Pegawai" as UC02
-  usecase "UC-03 Atur Penugasan & Jadwal Dinas" as UC03
-  usecase "UC-04 Lapor Bukti Tugas & Unggah Berkas" as UC04
-  usecase "UC-05 Verifikasi Laporan Tugas Dinas" as UC05
-  usecase "UC-06 Kelola Inventaris & Penyesuaian Stok" as UC06
-  usecase "UC-07 Ajukan Tiket Layanan & Kerusakan" as UC07
-  usecase "UC-08 Proses & Setujui (ACC) Tiket Layanan" as UC08
-  usecase "UC-09 Monitoring Retribusi PBG & SKRD" as UC09
-  usecase "UC-10 Ubah Kata Sandi Mandiri" as UC10
-  usecase "UC-11 Pencarian Cepat Global (Cmd+K)" as UC11
-  
+  usecase "UC-01 Autentikasi Masuk Akun" as UC01
+  usecase "UC-02 Terminasi Sesi Pengguna" as UC02
+  usecase "UC-03 Daftar Akun Staf Pegawai" as UC03
+  usecase "UC-04 Perbarui Profil Aparatur" as UC04
+  usecase "UC-05 Ubah Status Keaktifan Akun" as UC05
+  usecase "UC-06 Reset Kata Sandi Pegawai" as UC06
+  usecase "UC-07 Buat Jadwal Dinas Rentang Tanggal" as UC07
+  usecase "UC-08 Hapus Penugasan Jadwal Dinas" as UC08
+  usecase "UC-09 Lapor Bukti Pelaksanaan Tugas" as UC09
+  usecase "UC-10 Verifikasi Laporan Tugas Dinas" as UC10
+  usecase "UC-11 Kelola Katalog & Arsip Barang" as UC11
+  usecase "UC-12 Sesuaikan Kuantitas Stok Fisik" as UC12
+  usecase "UC-13 Ajukan Tiket Barang & Kerusakan" as UC13
+  usecase "UC-14 Setujui (ACC) Tiket Layanan" as UC14
+  usecase "UC-15 Perbarui Status Lanjutan Tiket" as UC15
+  usecase "UC-16 Kelola Ketetapan Retribusi PBG" as UC16
+  usecase "UC-17 Monitor Pelunasan & Jatuh Tempo H-3" as UC17
+  usecase "UC-18 Ubah Kata Sandi Mandiri" as UC18
+  usecase "UC-19 Pencarian Cepat Global (Cmd+K)" as UC19
+  usecase "UC-20 Visualisasi Dashboard Terpadu" as UC20
+  usecase "UC-21 Atur Bot WA & Template PBG" as UC21
+  usecase "UC-22 Kirim Pengingat Retribusi PBG" as UC22
+
   usecase "Unggah Bukti ke Cloudflare R2" as UC_Upload
+  usecase "Pratinjau Bukti Cloudflare R2" as UC_Preview
   usecase "Potong Stok Barang Otomatis" as UC_PotongStok
+  usecase "Kirim Pesan via WaSender / Fonnte" as UC_WaSend
 }
 
 Admin --> UC01
 Admin --> UC02
 Admin --> UC03
+Admin --> UC04
 Admin --> UC05
 Admin --> UC06
+Admin --> UC07
 Admin --> UC08
-Admin --> UC09
 Admin --> UC10
 Admin --> UC11
+Admin --> UC12
+Admin --> UC14
+Admin --> UC15
+Admin --> UC16
+Admin --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+Admin --> UC21
+Admin --> UC22
 
 Pegawai --> UC01
-Pegawai --> UC04
-Pegawai --> UC07
-Pegawai --> UC10
-Pegawai --> UC11
+Pegawai --> UC02
+Pegawai --> UC09
+Pegawai --> UC13
+Pegawai --> UC18
+Pegawai --> UC19
+Pegawai --> UC20
 
-UC04 ..> UC_Upload : <<include>>
-UC08 ..> UC_PotongStok : <<include>>
+Cron --> UC22
+
+UC09 ..> UC_Upload : <<include>>
+UC10 ..> UC_Preview : <<include>>
+UC14 ..> UC_PotongStok : <<include>>
+UC22 ..> UC_WaSend : <<include>>
 @enduml
-

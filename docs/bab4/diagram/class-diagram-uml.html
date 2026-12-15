@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMOP DPMPTSP Karawang · UML Class Diagram</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --color-paper: #ffffff;
+      --color-header: #f4f4f4;
+      --color-ink: #111111;
+      --color-muted: #444444;
+      --color-rule: #cccccc;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .frame {
+      max-width: 1320px;
+      width: 100%;
+    }
+
+    .diagram-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--color-rule);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--color-ink);
+      margin-bottom: 0.3rem;
+    }
+
+    .subtitle {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      color: var(--color-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    svg {
+      width: 100%;
+      min-width: 1280px;
+      display: block;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+      }
+
+      .diagram-container {
+        overflow-x: visible;
+        border: none;
+      }
+
+      svg {
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="frame">
+    <p class="eyebrow">UML Class Diagram · SIMOP DPMPTSP Kabupaten Karawang</p>
+    <h1>Class Diagram Basis Data SIMOP</h1>
+    <p class="subtitle">Tata letak terpusat pada entitas <code>User</code> yang dikelilingi entitas terkait, dengan
+      entitas independen berjajar di bagian bawah.</p>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 864" xmlns="http://www.w3.org/2000/svg" role="img"
+        aria-labelledby="simop-uml-title simop-uml-desc">
+        <title id="simop-uml-title">UML Class Diagram SIMOP DPMPTSP Karawang</title>
+        <desc id="simop-uml-desc">Diagram kelas UML hitam-putih dengan entitas User di tengah dikelilingi Session,
+          Account, Jadwal, Tiket, StokLog, dan Barang, serta entitas independen berjajar di bawah.</desc>
+        <defs>
+          <marker id="uml-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+            <polyline points="1 1, 9 4, 1 7" fill="none" stroke="#111111" stroke-width="1.2" />
+          </marker>
+        </defs>
+
+
+        <!-- Independent section separator -->
+
+        <!-- ============================================================ -->
+        <!-- CONNECTORS (drawn before class boxes)                        -->
+        <!-- ============================================================ -->
+
+        <!-- 1. User (1) -> Jadwal (0..*) : PENUGASAN (vertical left) -->
+        <line x1="416" y1="268" x2="416" y2="220" stroke="#111111" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+
+        <!-- 2. User (0..1) -> Jadwal (0..*) : VERIFIKASI (vertical right) -->
+        <line x1="528" y1="268" x2="528" y2="220" stroke="#111111" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+
+        <!-- 3. User (1) -> Session (0..*) : MEMILIKI (top-left) -->
+        <path d="M 360,300 H 296 Q 288,300 288,292 V 256 Q 288,248 280,248 H 240" fill="none" stroke="#111111"
+          stroke-width="1.1" marker-end="url(#uml-arrow)" />
+
+        <!-- 4. User (1) -> Account (0..*) : MEMILIKI (bottom-left, straight) -->
+        <line x1="360" y1="424" x2="240" y2="424" stroke="#111111" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+
+        <!-- 5. User (1) -> Tiket (0..*) : MENGAJUKAN (top-right) -->
+        <path d="M 584,304 H 624 Q 632,304 632,296 V 240 Q 632,232 640,232 H 688" fill="none" stroke="#111111"
+          stroke-width="1.1" marker-end="url(#uml-arrow)" />
+
+        <!-- 6. User (1) -> StokLog (0..*) : CATAT MUTASI (bottom-right) -->
+        <path d="M 584,432 H 624 Q 632,432 632,440 V 460 Q 632,468 640,468 H 688" fill="none" stroke="#111111"
+          stroke-width="1.1" marker-end="url(#uml-arrow)" />
+
+        <!-- 7. Tiket (0..1) -> StokLog (0..*) : PENGELUARAN (vertical) -->
+        <line x1="804" y1="320" x2="804" y2="384" stroke="#111111" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+
+        <!-- 8. Barang (1) -> Tiket (0..*) : DIAJUKAN -->
+        <path d="M 1024,316 H 984 Q 976,316 976,308 V 240 Q 976,232 968,232 H 920" fill="none" stroke="#111111"
+          stroke-width="1.1" marker-end="url(#uml-arrow)" />
+
+        <!-- 9. Barang (1) -> StokLog (0..*) : MUTASI STOK -->
+        <path d="M 1024,392 H 984 Q 976,392 976,400 V 460 Q 976,468 968,468 H 920" fill="none" stroke="#111111"
+          stroke-width="1.1" marker-end="url(#uml-arrow)" />
+
+        <!-- 10. PBG (1) -> NotifikasiLog (0..*) : NOTIFIKASI (horizontal bottom row) -->
+        <line x1="252" y1="696" x2="320" y2="696" stroke="#111111" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+
+        <!-- ============================================================ -->
+        <!-- MULTIPLICITY & ASSOCIATION LABELS (6-10px gap from stroke)   -->
+        <!-- ============================================================ -->
+
+        <!-- 1. User -> Jadwal (PENUGASAN) -->
+        <rect x="396" y="252" width="12" height="12" fill="#ffffff" />
+        <text x="402" y="261" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">1</text>
+        <rect x="348" y="236" width="60" height="12" fill="#ffffff" />
+        <text x="378" y="245" fill="#444444" font-size="8" font-family="'Geist Mono', monospace"
+          text-anchor="middle">PENUGASAN</text>
+        <rect x="424" y="224" width="24" height="12" fill="#ffffff" />
+        <text x="436" y="233" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..*</text>
+
+        <!-- 2. User -> Jadwal (VERIFIKASI) -->
+        <rect x="536" y="252" width="24" height="12" fill="#ffffff" />
+        <text x="548" y="261" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..1</text>
+        <rect x="536" y="236" width="60" height="12" fill="#ffffff" />
+        <text x="566" y="245" fill="#444444" font-size="8" font-family="'Geist Mono', monospace"
+          text-anchor="middle">VERIFIKASI</text>
+        <rect x="496" y="224" width="24" height="12" fill="#ffffff" />
+        <text x="508" y="233" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..*</text>
+
+        <!-- 3. User -> Session -->
+        <rect x="340" y="280" width="12" height="12" fill="#ffffff" />
+        <text x="346" y="289" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">1</text>
+        <rect x="296" y="268" width="48" height="12" fill="#ffffff" />
+        <text x="320" y="277" fill="#444444" font-size="8" font-family="'Geist Mono', monospace"
+          text-anchor="middle">MEMILIKI</text>
+        <rect x="248" y="228" width="24" height="12" fill="#ffffff" />
+        <text x="260" y="237" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..*</text>
+
+        <!-- 4. User -> Account -->
+        <rect x="340" y="404" width="12" height="12" fill="#ffffff" />
+        <text x="346" y="413" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">1</text>
+        <rect x="276" y="404" width="48" height="12" fill="#ffffff" />
+        <text x="300" y="413" fill="#444444" font-size="8" font-family="'Geist Mono', monospace"
+          text-anchor="middle">MEMILIKI</text>
+        <rect x="248" y="432" width="24" height="12" fill="#ffffff" />
+        <text x="260" y="441" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..*</text>
+
+        <!-- 5. User -> Tiket (MENGAJUKAN) -->
+        <rect x="592" y="284" width="12" height="12" fill="#ffffff" />
+        <text x="598" y="293" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">1</text>
+        <rect x="616" y="212" width="64" height="12" fill="#ffffff" />
+        <text x="648" y="221" fill="#444444" font-size="8" font-family="'Geist Mono', monospace"
+          text-anchor="middle">MENGAJUKAN</text>
+        <rect x="656" y="240" width="24" height="12" fill="#ffffff" />
+        <text x="668" y="249" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..*</text>
+
+        <!-- 6. User -> StokLog (CATAT MUTASI) -->
+        <rect x="592" y="412" width="12" height="12" fill="#ffffff" />
+        <text x="598" y="421" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">1</text>
+        <rect x="600" y="476" width="80" height="12" fill="#ffffff" />
+        <text x="640" y="485" fill="#444444" font-size="8" font-family="'Geist Mono', monospace"
+          text-anchor="middle">CATAT MUTASI</text>
+        <rect x="656" y="448" width="24" height="12" fill="#ffffff" />
+        <text x="668" y="457" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..*</text>
+
+        <!-- 7. Tiket -> StokLog (PENGELUARAN) -->
+        <rect x="772" y="328" width="24" height="12" fill="#ffffff" />
+        <text x="784" y="337" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..1</text>
+        <rect x="812" y="346" width="72" height="12" fill="#ffffff" />
+        <text x="848" y="355" fill="#444444" font-size="8" font-family="'Geist Mono', monospace"
+          text-anchor="middle">PENGELUARAN</text>
+        <rect x="772" y="364" width="24" height="12" fill="#ffffff" />
+        <text x="784" y="373" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..*</text>
+
+        <!-- 8. Barang -> Tiket (DIAJUKAN) -->
+        <rect x="1004" y="296" width="12" height="12" fill="#ffffff" />
+        <text x="1010" y="305" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">1</text>
+        <rect x="928" y="212" width="56" height="12" fill="#ffffff" />
+        <text x="956" y="221" fill="#444444" font-size="8" font-family="'Geist Mono', monospace"
+          text-anchor="middle">DIAJUKAN</text>
+        <rect x="928" y="240" width="24" height="12" fill="#ffffff" />
+        <text x="940" y="249" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..*</text>
+
+        <!-- 9. Barang -> StokLog (MUTASI STOK) -->
+        <rect x="1004" y="372" width="12" height="12" fill="#ffffff" />
+        <text x="1010" y="381" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">1</text>
+        <rect x="928" y="476" width="72" height="12" fill="#ffffff" />
+        <text x="964" y="485" fill="#444444" font-size="8" font-family="'Geist Mono', monospace"
+          text-anchor="middle">MUTASI STOK</text>
+        <rect x="928" y="448" width="24" height="12" fill="#ffffff" />
+        <text x="940" y="457" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..*</text>
+
+        <!-- 10. PBG -> NotifikasiLog (NOTIFIKASI) -->
+        <rect x="256" y="704" width="12" height="12" fill="#ffffff" />
+        <text x="262" y="713" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">1</text>
+        <rect x="256" y="676" width="60" height="12" fill="#ffffff" />
+        <text x="286" y="685" fill="#444444" font-size="8" font-family="'Geist Mono', monospace"
+          text-anchor="middle">NOTIFIKASI</text>
+        <rect x="292" y="704" width="24" height="12" fill="#ffffff" />
+        <text x="304" y="713" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle"
+          font-weight="600">0..*</text>
+
+        <!-- ============================================================ -->
+        <!-- HUB ENTITIES (User at center, surrounded by related classes) -->
+        <!-- ============================================================ -->
+
+        <!-- CENTER: User -->
+        <rect x="360" y="268" width="224" height="204" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
+        <rect x="360" y="268" width="224" height="28" fill="#e9e9e9" stroke="#111111" stroke-width="1.6" />
+        <text x="472" y="287" fill="#111111" font-size="12" font-weight="700" font-family="'Inter', sans-serif"
+          text-anchor="middle">User (Pusat)</text>
+        <text x="370" y="314" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="370" y="330" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text email UK</text>
+        <text x="370" y="346" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text username
+          UK</text>
+        <text x="370" y="362" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text name</text>
+        <text x="370" y="378" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ role role</text>
+        <text x="370" y="394" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text nip</text>
+        <text x="370" y="410" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ bidang bidang</text>
+        <text x="370" y="426" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ boolean aktif,
+          banned</text>
+        <text x="370" y="442" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ timestamp
+          createdAt</text>
+        <text x="370" y="458" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ timestamp
+          updatedAt</text>
+
+        <!-- TOP: Jadwal -->
+        <rect x="352" y="28" width="240" height="192" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="352" y="28" width="240" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="472" y="47" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">Jadwal</text>
+        <text x="362" y="74" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="362" y="90" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text pegawaiId
+          FK</text>
+        <text x="362" y="106" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text
+          diverifikasiOlehId FK</text>
+        <text x="362" y="122" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text judul</text>
+        <text x="362" y="138" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ date tanggal</text>
+        <text x="362" y="154" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ lokasi_tipe
+          lokasiTipe</text>
+        <text x="362" y="170" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ jadwal_status
+          status</text>
+        <text x="362" y="186" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ text buktiKey,
+          pdfKey</text>
+        <text x="362" y="202" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ timestamp
+          diverifikasiPada</text>
+
+        <!-- LEFT-TOP: Session -->
+        <rect x="24" y="184" width="216" height="128" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="24" y="184" width="216" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="132" y="203" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">Session</text>
+        <text x="34" y="230" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="34" y="246" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text userId FK</text>
+        <text x="34" y="262" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text token UK</text>
+        <text x="34" y="278" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ timestamp
+          expiresAt</text>
+        <text x="34" y="294" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ text ipAddress,
+          userAgent</text>
+
+        <!-- LEFT-BOTTOM: Account -->
+        <rect x="24" y="360" width="216" height="128" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="24" y="360" width="216" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="132" y="379" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">Account</text>
+        <text x="34" y="406" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="34" y="422" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text userId FK</text>
+        <text x="34" y="438" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text providerId</text>
+        <text x="34" y="454" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text accountId</text>
+        <text x="34" y="470" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ text password</text>
+
+        <!-- RIGHT-TOP: Tiket -->
+        <rect x="688" y="148" width="232" height="172" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="688" y="148" width="232" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="804" y="167" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">Tiket</text>
+        <text x="698" y="194" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="698" y="210" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text nomorTiket
+          UK</text>
+        <text x="698" y="226" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text pemohonId
+          FK</text>
+        <text x="698" y="242" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text barangId
+          FK</text>
+        <text x="698" y="258" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ tiket_jenis
+          jenis</text>
+        <text x="698" y="274" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ integer jumlah</text>
+        <text x="698" y="290" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ tiket_status
+          status</text>
+        <text x="698" y="306" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ text keperluan,
+          catatanAdmin</text>
+
+        <!-- RIGHT-BOTTOM: StokLog -->
+        <rect x="688" y="384" width="232" height="172" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="688" y="384" width="232" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="804" y="403" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">StokLog</text>
+        <text x="698" y="430" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="698" y="446" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text barangId
+          FK</text>
+        <text x="698" y="462" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text tiketId
+          FK</text>
+        <text x="698" y="478" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text userId FK</text>
+        <text x="698" y="494" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ stok_tipe tipe</text>
+        <text x="698" y="510" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ integer jumlah</text>
+        <text x="698" y="526" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ integer
+          stokSebelum</text>
+        <text x="698" y="542" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ integer
+          stokSesudah</text>
+
+        <!-- FAR-RIGHT: Barang -->
+        <rect x="1024" y="276" width="232" height="156" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="1024" y="276" width="232" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="1140" y="295" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">Barang</text>
+        <text x="1034" y="322" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="1034" y="338" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text kodeBarang
+          UK</text>
+        <text x="1034" y="354" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text nama</text>
+        <text x="1034" y="370" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ barang_kategori
+          kategori</text>
+        <text x="1034" y="386" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ integer stok,
+          limitStok</text>
+        <text x="1034" y="402" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text satuan</text>
+        <text x="1034" y="418" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ timestamp
+          diarsipkanPada</text>
+
+        <!-- ============================================================ -->
+        <!-- BOTTOM ROW: INDEPENDENT ENTITIES                             -->
+        <!-- ============================================================ -->
+
+        <!-- 1. PBG -->
+        <rect x="24" y="624" width="228" height="168" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="24" y="624" width="228" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="138" y="643" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">PBG</text>
+        <text x="34" y="670" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="34" y="686" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text noSkrd UK</text>
+        <text x="34" y="702" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text pemohon</text>
+        <text x="34" y="718" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text noWa,
+          lokasi</text>
+        <text x="34" y="734" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ numeric nominal</text>
+        <text x="34" y="750" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ date jatuhTempo</text>
+        <text x="34" y="766" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ pbg_status
+          status</text>
+        <text x="34" y="782" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ timestamp
+          dibayarPada</text>
+
+        <!-- 2. NotifikasiLog -->
+        <rect x="320" y="624" width="228" height="144" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="320" y="624" width="228" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="434" y="643" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">NotifikasiLog</text>
+        <text x="330" y="670" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="330" y="686" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text pbgId FK</text>
+        <text x="330" y="702" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ notifikasi_jenis
+          jenis</text>
+        <text x="330" y="718" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ notifikasi_status
+          status</text>
+        <text x="330" y="734" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text waTujuan</text>
+        <text x="330" y="750" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ text pesan,
+          respons</text>
+
+        <!-- 3. RateLimit -->
+        <rect x="584" y="624" width="208" height="96" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="584" y="624" width="208" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="688" y="643" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">RateLimit</text>
+        <text x="594" y="670" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="594" y="686" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text key UK</text>
+        <text x="594" y="702" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ integer count</text>
+        <text x="594" y="714" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ bigint
+          lastRequest</text>
+
+        <!-- 4. Verification -->
+        <rect x="816" y="624" width="208" height="96" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="816" y="624" width="208" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="920" y="643" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">Verification</text>
+        <text x="826" y="670" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text id PK</text>
+        <text x="826" y="686" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text
+          identifier</text>
+        <text x="826" y="702" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text value</text>
+        <text x="826" y="714" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ timestamp
+          expiresAt</text>
+
+        <!-- 5. Pengaturan -->
+        <rect x="1048" y="624" width="208" height="96" fill="#ffffff" stroke="#111111" stroke-width="1.2" />
+        <rect x="1048" y="624" width="208" height="28" fill="#f4f4f4" stroke="#111111" stroke-width="1.2" />
+        <text x="1152" y="643" fill="#111111" font-size="12" font-weight="600" font-family="'Inter', sans-serif"
+          text-anchor="middle">Pengaturan</text>
+        <text x="1058" y="670" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text key PK</text>
+        <text x="1058" y="686" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ text value</text>
+        <text x="1058" y="702" fill="#444444" font-size="9" font-family="'Geist Mono', monospace">+ timestamp
+          updatedAt</text>
+
+        <!-- ============================================================ -->
+        <!-- LEGEND (horizontal strip at bottom)                          -->
+        <!-- ============================================================ -->
+        <line x1="24" y1="812" x2="1256" y2="812" stroke="#cccccc" stroke-width="1" />
+        <text x="24" y="836" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" font-weight="600"
+          letter-spacing="0.14em">LEGENDA UML</text>
+
+        <rect x="128" y="824" width="20" height="16" fill="#ffffff" stroke="#111111" stroke-width="1.1" />
+        <rect x="128" y="824" width="20" height="6" fill="#f4f4f4" stroke="#111111" stroke-width="1.1" />
+        <text x="156" y="836" fill="#444444" font-size="8" font-family="'Geist Mono', monospace">KELAS ENTITAS</text>
+
+        <line x1="284" y1="832" x2="324" y2="832" stroke="#111111" stroke-width="1.1" marker-end="url(#uml-arrow)" />
+        <text x="332" y="836" fill="#444444" font-size="8" font-family="'Geist Mono', monospace">ASOSIASI TERARAH</text>
+
+        <text x="484" y="836" fill="#111111" font-size="8" font-family="'Geist Mono', monospace">+ PUBLIC · 1 / 0..1 /
+          0..* MULTIPLISITAS · PK PRIMARY KEY · FK FOREIGN KEY · UK UNIQUE</text>
+      </svg>
+    </div>
+  </div>
+</body>
+
+</html>

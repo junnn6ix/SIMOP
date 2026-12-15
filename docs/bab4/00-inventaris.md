@@ -20,10 +20,10 @@ c:\Users\DELL 3420\Documents\jun\KP-SIMOP
 ├── playwright.config.ts             # Konfigurasi pengujian end-to-end Playwright
 ├── tailwind.config.ts               # Pemetaan desain token Genesis ke kelas Tailwind CSS
 ├── tsconfig.json                    # Konfigurasi kompiler TypeScript
-├── vercel.json                      # Konfigurasi deployment serverless Vercel (region sin1)
+├── vercel.json                      # Konfigurasi deployment serverless Vercel (region sin1 & cron)
 ├── vitest.config.ts                 # Konfigurasi unit & integration test Vitest
 ├── docs/                            # Dokumentasi keputusan arsitektur dan desain
-│   ├── DECISIONS.md                 # Keputusan arsitektural dan teknis (Fase 0 s.d. Fase C)
+│   ├── DECISIONS.md                 # Keputusan arsitektural dan teknis (Fase 0 s.d. Fase 4b)
 │   └── DESIGN.md                    # Panduan sistem desain Genesis DPMPTSP
 ├── drizzle/                         # Berkas SQL migrasi Drizzle ORM
 │   ├── 0000_bored_the_hunter.sql    # Migrasi skema dasar awal
@@ -31,6 +31,7 @@ c:\Users\DELL 3420\Documents\jun\KP-SIMOP
 │   ├── 0002_canonical_pbg_schema.sql# Standardisasi skema retribusi PBG (no_skrd, nominal)
 │   ├── 0003_plain_blink.sql         # Penambahan limit_stok barang & 4 lokasi_tipe jadwal
 │   ├── 0004_canonical_jadwal_tanggal.sql # Migrasi tanggal kanonikal YYYY-MM-DD
+│   ├── 0005_pale_rawhide_kid.sql    # Penambahan enum notifikasi MANUAL, DRY_RUN, PENDING
 │   └── meta/                        # Metadata snapshot skema Drizzle
 ├── scripts/                         # Skrip otomasi pemeriksaan kode
 │   ├── check-tokens.mjs             # Validasi ketiadaan kode warna hex hardcoded
@@ -60,6 +61,7 @@ c:\Users\DELL 3420\Documents\jun\KP-SIMOP
     │   │       └── profil/          # Halaman profil identitas aparatur & ubah kata sandi
     │   ├── api/                     # Route Handlers HTTP API
     │   │   ├── auth/[...all]/       # Handler endpoint Better Auth (GET/POST)
+    │   │   ├── cron/pbg-reminder/   # Handler cron pengingat otomatis retribusi PBG (GET)
     │   │   └── uploads/             # Layanan unggah dan pratinjau Cloudflare R2
     │   │       ├── sign/route.ts    # Penerbitan Presigned PUT URL S3/R2
     │   │       └── preview/route.ts # Penerbitan Presigned GET URL S3/R2 berumur pendek
@@ -88,13 +90,14 @@ c:\Users\DELL 3420\Documents\jun\KP-SIMOP
     │   ├── fonts.ts                 # Konfigurasi font General Sans, DM Sans, dan JetBrains Mono
     │   ├── session.ts               # Guard otorisasi server (requireAuth & requireRole)
     │   ├── storage.ts               # Integrasi AWS SDK S3 / Cloudflare R2 & verifikasi objek
-    │   └── user-management.ts       # Manajemen penonaktifan atomik akun & pencabutan sesi
+    │   ├── user-management.ts       # Manajemen penonaktifan atomik akun & pencabutan sesi
+    │   └── wa.ts                    # Abstraksi WaSender, FonnteWaSender & ConsoleWaSender (dry-run)
     ├── modules/                     # Modul fitur bisnis terisolasi
     │   ├── auth/                    # Modul autentikasi masuk akun aparatur
     │   ├── dashboard/               # Modul agregasi statistik & visualisasi performa dinas
     │   ├── inventaris/              # Modul katalog barang, penyesuaian stok & log mutasi
     │   ├── jadwal/                  # Modul generator jadwal rentang & pelaporan tugas
-    │   ├── pbg/                     # Modul pencatatan retribusi PBG & deteksi jatuh tempo
+    │   ├── pbg/                     # Modul retribusi PBG, bot WhatsApp & pengingat jatuh tempo
     │   ├── pegawai/                 # Modul administrasi akun staf dinas & reset kata sandi
     │   ├── profil/                  # Modul informasi akun mandiri & mutasi kata sandi
     │   ├── search/                  # Modul pencarian cepat global berbasis perintah (Ctrl+K)
@@ -158,6 +161,7 @@ Berikut merupakan inventaris lengkap rute HTTP Route Handlers dan Server Actions
 | **HTTP GET/POST** | `/api/auth/[...all]` | [src/app/api/auth/[...all]/route.ts:4](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/api/auth/%5B...all%5D/route.ts#L4) | Internal Better Auth Rate Limiter | `toNextJsHandler(auth)` | Menangani login kredensial, verifikasi sesi cookie, dan pergantian password | [LENGKAP] |
 | **HTTP POST** | `/api/uploads/sign` | [src/app/api/uploads/sign/route.ts:19](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/api/uploads/sign/route.ts#L19) | `requireRole(['PEGAWAI', 'ADMIN'], {checkDbActive: true})` | `POST(req)` | Menerbitkan Presigned PUT URL Cloudflare R2 untuk unggah bukti tugas (maks 5 MB) | [LENGKAP] |
 | **HTTP GET** | `/api/uploads/preview` | [src/app/api/uploads/preview/route.ts:8](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/api/uploads/preview/route.ts#L8) | `requireAuth({checkDbActive: true})` | `GET(req)` | Menerbitkan Presigned GET URL Cloudflare R2 berumur pendek (300 detik) untuk pratinjau bukti | [LENGKAP] |
+| **HTTP GET** | `/api/cron/pbg-reminder` | [src/app/api/cron/pbg-reminder/route.ts:31](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/api/cron/pbg-reminder/route.ts#L31) | `Authorization: Bearer CRON_SECRET` (`timingSafeEqual`) | `GET(request)` | Menjalankan pengiriman pengingat otomatis H-3 tagihan PBG via cron harian Vercel (`02.00 UTC` / `09.00 WIB`) | [LENGKAP] |
 | **Server Action** | `createPegawaiAction` | [src/modules/pegawai/actions.ts:20](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pegawai/actions.ts#L20) | `requireRole(['ADMIN'])` | `createPegawaiAction(input)` | Mendaftarkan aparatur pegawai baru, email sintetis, dan hashing kata sandi akun | [LENGKAP] |
 | **Server Action** | `updatePegawaiAction` | [src/modules/pegawai/actions.ts:66](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pegawai/actions.ts#L66) | `requireRole(['ADMIN'])` | `updatePegawaiAction(input)` | Memperbarui nama lengkap, penugasan bidang dinas, dan NIP aparatur | [LENGKAP] |
 | **Server Action** | `resetPegawaiPasswordAction` | [src/modules/pegawai/actions.ts:85](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pegawai/actions.ts#L85) | `requireRole(['ADMIN'])` | `resetPegawaiPasswordAction(input)` | Mereset kata sandi pegawai oleh Admin dan mencabut seluruh sesi aktif seketika | [LENGKAP] |
@@ -179,7 +183,9 @@ Berikut merupakan inventaris lengkap rute HTTP Route Handlers dan Server Actions
 | **Server Action** | `markPbgLunasAction` | [src/modules/pbg/actions.ts:102](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L102) | `requireRole(['ADMIN'], {checkDbActive: true})` | `markPbgLunasAction(id)` | Menandai tagihan menjadi LUNAS dan merekam stempel waktu presisi pada kolom dibayar_pada | [LENGKAP] |
 | **Server Action** | `unmarkPbgLunasAction` | [src/modules/pbg/actions.ts:148](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L148) | `requireRole(['ADMIN'], {checkDbActive: true})` | `unmarkPbgLunasAction(id)` | Membatalkan status pelunasan menjadi BELUM_BAYAR dan mengosongkan nilai dibayar_pada | [LENGKAP] |
 | **Server Action** | `deletePbgAction` | [src/modules/pbg/actions.ts:186](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L186) | `requireRole(['ADMIN'], {checkDbActive: true})` | `deletePbgAction(id)` | Menghapus permanen rekaman data tagihan retribusi PBG dari basis data | [LENGKAP] |
-| **Server Action** | `getPbgFullContactAction` | [src/modules/pbg/actions.ts:214](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L214) | `requireRole(['ADMIN'], {checkDbActive: true})` | `getPbgFullContactAction(id)` | Mengambil nomor WhatsApp pemohon utuh tanpa sensor untuk kebutuhan formulir penyuntingan | [LENGKAP] |
+| **Server Action** | `getPbgFullContactAction` | [src/modules/pbg/actions.ts:220](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L220) | `requireRole(['ADMIN'], {checkDbActive: true})` | `getPbgFullContactAction(id)` | Mengambil nomor WhatsApp pemohon utuh tanpa sensor untuk kebutuhan formulir penyuntingan | [LENGKAP] |
+| **Server Action** | `saveWaBotSettingsAction` | [src/modules/pbg/actions.ts:255](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L255) | `requireRole(['ADMIN'], {checkDbActive: true})` | `saveWaBotSettingsAction(input)` | Menyimpan status aktivasi bot WhatsApp (`wa_bot_aktif`) dan template pesan pengingat ke tabel `pengaturan` | [LENGKAP] |
+| **Server Action** | `triggerPbgReminderAction` | [src/modules/pbg/actions.ts:272](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L272) | `requireRole(['ADMIN'], {checkDbActive: true})` | `triggerPbgReminderAction(input)` | Memicu pengiriman pengingat WhatsApp PBG secara manual (massal H-3 atau per tagihan, maks 1/jam per PBG) | [LENGKAP] |
 | **Server Action** | `changePasswordAction` | [src/modules/profil/actions.ts:8](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/profil/actions.ts#L8) | `requireAuth({checkDbActive: true})` | `changePasswordAction(input)` | Mengubah kata sandi pengguna mandiri dan mencabut sesi di perangkat lain | [LENGKAP] |
 | **Server Action** | `globalSearchAction` | [src/modules/search/actions.ts:26](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/search/actions.ts#L26) | `requireAuth()` | `globalSearchAction(query)` | Pencarian cepat Cmd+K berperingkat (maks 8 hasil) dengan isolasi data berbasis peran | [LENGKAP] |
 
@@ -203,7 +209,7 @@ Berikut merupakan inventaris halaman antarmuka pengguna dan komponen modul pada 
 | `/admin/jadwal` | [src/app/(app)/admin/jadwal/page.tsx](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/admin/jadwal/page.tsx) | `ADMIN` | `JadwalAdminTable.tsx`, `JadwalFormDialog.tsx`, `JadwalHeaderActions.tsx`, `ConfirmDialog.tsx` | `getJadwalAdminList()`, `getActivePegawaiOptions()`, `createJadwalRangeAction`, `deleteJadwalAction` | Pengaturan penugasan kedinasan, generator rentang tanggal multi-pegawai, dan filter status jadwal |
 | `/admin/verifikasi`| [src/app/(app)/admin/verifikasi/page.tsx](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/admin/verifikasi/page.tsx) | `ADMIN` | `VerifikasiQueue.tsx`, `VerifikasiCard.tsx`, `VerifikasiDialog.tsx`, `FilePreview.tsx` | `getVerifikasiQueue()`, `verifikasiJadwalAction`, `/api/uploads/preview` | Antrean laporan tugas dinas menunggu verifikasi, peninjauan bukti foto/PDF, dan keputusan ACC/TOLAK |
 | `/admin/inventaris`| [src/app/(app)/admin/inventaris/page.tsx](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/admin/inventaris/page.tsx) | `ADMIN` | `InventarisTabs.tsx`, `BarangTable.tsx`, `StokLogTable.tsx`, `TiketAdminTable.tsx`, `BarangFormDialog.tsx`, `AdjustStokDialog.tsx` | `getBarangList()`, `getStokLogHistory()`, `getTiketAdminList()`, `createBarangAction`, `updateBarangAction`, `adjustStokAction`, `deleteOrArchiveBarangAction`, `accTiketAction`, `updateTiketStatusAction` | Pengelolaan katalog barang ATK/aset, audit mutasi penyesuaian stok fisik, dan pemrosesan tiket |
-| `/admin/pbg` | [src/app/(app)/admin/pbg/page.tsx](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/admin/pbg/page.tsx) | `ADMIN` | `PbgTable.tsx`, `PbgFormDialog.tsx`, `PbgHeaderActions.tsx`, `ConfirmDialog.tsx` | `getPbgList()`, `createPbgAction`, `updatePbgAction`, `markPbgLunasAction`, `unmarkPbgLunasAction`, `deletePbgAction`, `getPbgFullContactAction` | Pencatatan ketetapan retribusi PBG, kontrol pelunasan SKRD, filter jatuh tempo H-3, dan hapus data |
+| `/admin/pbg` | [src/app/(app)/admin/pbg/page.tsx](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/admin/pbg/page.tsx) | `ADMIN` | `PbgTabs.tsx`, `PbgTable.tsx`, `PbgFormDialog.tsx`, `PbgHeaderActions.tsx`, `WaBotSettingsPanel.tsx`, `NotifikasiLogTable.tsx`, `ConfirmDialog.tsx` | `getPbgList()`, `getNotifikasiLogs()`, `getReminderTargets()`, `getPengaturan()`, `createPbgAction`, `updatePbgAction`, `markPbgLunasAction`, `unmarkPbgLunasAction`, `deletePbgAction`, `getPbgFullContactAction`, `saveWaBotSettingsAction`, `triggerPbgReminderAction` | Pencatatan ketetapan retribusi PBG, pelunasan SKRD, pengaturan bot & template WhatsApp, pemicu manual, serta riwayat notifikasi |
 | `/pegawai/jadwal` | [src/app/(app)/pegawai/jadwal/page.tsx](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/pegawai/jadwal/page.tsx) | `PEGAWAI`, `ADMIN` | `JadwalPegawaiTimeline.tsx`, `SubmitLaporanDialog.tsx`, `FileDropzone.tsx`, `FilePreview.tsx` | `getJadwalPegawaiList()`, `submitLaporanAction`, `/api/uploads/sign`, `/api/uploads/preview` | Linimasa penugasan mandiri aparatur, indikator catatan revisi verifikator, dan dialog unggah bukti |
 | `/pegawai/tiket` | [src/app/(app)/pegawai/tiket/page.tsx](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/pegawai/tiket/page.tsx) | `PEGAWAI`, `ADMIN` | `TiketPegawaiList.tsx`, `TiketFormDialog.tsx` | `getTiketPegawaiList()`, `getActiveBarangOptions()`, `createTiketAction` | Riwayat pengajuan tiket mandiri pegawai dan formulir permohonan ATK atau laporan kerusakan aset |
 | `/pegawai/profil`| [src/app/(app)/pegawai/profil/page.tsx](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/pegawai/profil/page.tsx) | `PEGAWAI`, `ADMIN` | `ProfilView.tsx`, `PasswordInput.tsx` | `changePasswordAction` | Tampilan identitas kedinasan pegawai (mode baca) dan formulir mandiri perubahan kata sandi |
@@ -251,8 +257,8 @@ Berikut merupakan daftar tipe enumerasi PostgreSQL yang didefinisikan dalam kode
 | `tiket_status` | `'MENUNGGU'`, `'ACC'`, `'MAINTENANCE'`, `'DITOLAK'`, `'SELESAI'` | [src/db/schema/enums.ts:33](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/enums.ts#L33) | `tiket.status` | Status tahapan penanganan tiket permohonan perlengkapan dan perbaikan aset |
 | `stok_tipe` | `'MASUK'`, `'KELUAR'`, `'PENYESUAIAN'` | [src/db/schema/enums.ts:41](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/enums.ts#L41) | `stok_log.tipe` | Tipe mutasi pergerakan barang pada log audit persediaan inventaris |
 | `pbg_status` | `'BELUM_BAYAR'`, `'LUNAS'` | [src/db/schema/enums.ts:47](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/enums.ts#L47) | `pbg.status` | Status pembayaran kewajiban retribusi PBG atas ketetapan SKRD |
-| `notifikasi_status`| `'TERKIRIM'`, `'GAGAL'` | [src/db/schema/enums.ts:52](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/enums.ts#L52) | `notifikasi_log.status` | Status pengiriman pesan pada sistem log notifikasi (skema database) |
-| `notifikasi_jenis` | `'PBG_JATUH_TEMPO_H_MIN_3'`, `'PBG_JATUH_TEMPO_HARI_H'` | [src/db/schema/enums.ts:57](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/enums.ts#L57) | `notifikasi_log.jenis` | Klasifikasi pemicu notifikasi pengingat jatuh tempo tagihan retribusi PBG |
+| `notifikasi_status`| `'TERKIRIM'`, `'GAGAL'`, `'DRY_RUN'`, `'PENDING'` | [src/db/schema/enums.ts:52](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/enums.ts#L52) | `notifikasi_log.status` | Status pemrosesan dan pengiriman pesan pengingat WhatsApp (termasuk klaim awal `PENDING` dan simulasi `DRY_RUN`) |
+| `notifikasi_jenis` | `'PBG_JATUH_TEMPO_H_MIN_3'`, `'PBG_JATUH_TEMPO_HARI_H'`, `'MANUAL'` | [src/db/schema/enums.ts:59](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/enums.ts#L59) | `notifikasi_log.jenis` | Klasifikasi pemicu notifikasi pengingat jatuh tempo tagihan PBG (otomatis cron H-3 atau pemicu manual) |
 
 Tabel 4.5 memperlihatkan ketegasan batasan domain yang diterapkan langsung pada tingkat mesin PostgreSQL. Hal ini mencegah masuknya data anomali ke dalam basis data melalui validasi terpadu di lapisan skema basis data dan skema validasi Zod pada lapisan aplikasi.
 
@@ -277,8 +283,8 @@ Berikut merupakan inventaris variabel lingkungan yang digunakan oleh sistem SIMO
 | `R2_SECRET_ACCESS_KEY`| String | Opsional | Kunci rahasia R2 | [src/lib/env.ts:11](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/env.ts#L11) | Kredensial Secret Access Key untuk otorisasi API S3 Cloudflare R2 |
 | `R2_BUCKET_NAME` | String | Opsional | `simop-bucket` | [src/lib/env.ts:12](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/env.ts#L12) | Nama bucket privat pada Cloudflare R2 tempat menampung foto bukti dan berkas PDF |
 | `R2_PUBLIC_DOMAIN` | String | Opsional | `""` | [src/lib/env.ts:13](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/env.ts#L13) | Domain publik kustom R2 jika diaktifkan (pada kode privat diset kosong) |
-| `FONNTE_TOKEN` | String | Opsional | `""` | [src/lib/env.ts:14](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/env.ts#L14) | Token API gateway WhatsApp Fonnte (fitur ditangguhkan sementara pada Fase 4) |
-| `CRON_SECRET` | String | Opsional | `""` | [src/lib/env.ts:15](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/env.ts#L15) | Token Bearer otorisasi endpoint cron (fitur ditangguhkan sementara pada Fase 4) |
+| `FONNTE_TOKEN` | String | Opsional | `""` | [src/lib/env.ts:14](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/env.ts#L14) | Token API gateway WhatsApp Fonnte (jika kosong atau bot nonaktif, otomatis fallback ke mode `DRY_RUN`) |
+| `CRON_SECRET` | String | Wajib di `production` | `""` | [src/lib/env.ts:15](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/env.ts#L15), [src/lib/env.ts:18-26](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/env.ts#L18-L26) | Token Bearer otorisasi endpoint cron `GET /api/cron/pbg-reminder` (wajib diisi pada produksi) |
 | `NODE_ENV` | Enum (`development`, `test`, `production`) | Opsional | `development` | [src/lib/env.ts:16](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/env.ts#L16) | Indikator lingkungan eksekusi aplikasi untuk optimasi build dan kebijakan keamanan CSP |
 
 Tabel 4.6 memperlihatkan konfigurasi lingkungan yang fleksibel namun ketat. Pada lingkungan uji (*test*), berkas `src/lib/env.ts` menyediakan nilai fallback otomatis agar rangkaian pengujian unit dapat dieksekusi tanpa ketergantungan wajib pada kredensial produksi.
@@ -294,9 +300,8 @@ Berikut merupakan daftar komponen *stub*, *mock*, dan artefak yang tidak terhubu
 **Tabel 4.7** Inventaris Komponen *Stub*, *Mock*, dan Artefak Tidak Terhubung
 | Komponen / Fitur / Artefak | Status di Kode Sumber | Berkas Bukti (*File:Baris*) | Fakta Temuan di Kode Sumber | Dampak terhadap Analisis Sistem |
 | :--- | :--- | :--- | :--- | :--- |
-| **Bot WhatsApp Otomatis (Fonnte Gateway)** | `[TIDAK TERHUBUNG]` / `[DITANGGUHKAN]` | [docs/DECISIONS.md:121-128](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/docs/DECISIONS.md#L121-L128), [.env.example:39-40](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/.env.example#L39-L40) | Modul pengiriman WhatsApp (`WaSender`, `FonnteWaSender`) TIDAK DIBUAT di kode sumber; ditangguhkan pada Fase 4 demi stabilitas data PBG. | Fitur bot WhatsApp otomatis TIDAK DAPAT diklaim sebagai fitur aktif pada Kebutuhan Fungsional. |
-| **Endpoint Pengingat Cron PBG (`/api/cron/pbg-reminder`)** | `[TIDAK DITEMUKAN DI KODE]` | [docs/DECISIONS.md:123](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/docs/DECISIONS.md#L123), [vercel.json:1-6](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/vercel.json#L1-L6) | Endpoint cron tidak dibuat pada direktori `src/app/api/` dan tidak ada jadwal cron pada `vercel.json`. | Sistem cron otomatisasi latar belakang TIDAK ADA dalam implementasi nyata. |
-| **Tabel `notifikasi_log` & `pengaturan`** | `[SKEMA SAJA / TIDAK TERHUBUNG]` | [src/db/schema/domain.ts:132-164](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/domain.ts#L132-L164), [src/db/seed.ts:167-197](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/seed.ts#L167-L197) | Dibuat pada skema Drizzle dan diisi data awal oleh seeder, namun tidak memiliki antarmuka atau logika mutasi pengiriman di aplikasi. | Dicatat murni sebagai entitas skema pasif untuk kesiapan fitur masa depan (*future readiness*). |
+| **Mode Simulasi Bot WhatsApp (`ConsoleWaSender`)** | `[MOCK / DRY-RUN]` (Kondisional) | [src/lib/wa.ts:95-136](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/wa.ts#L95-L136) | Pengirim otomatis fallback ke mode `DRY_RUN` bila `FONNTE_TOKEN` kosong atau toggle `wa_bot_aktif` bernilai `'false'`. | Menjaga sistem tetap dapat diuji dan mencatat log `DRY_RUN` tanpa memotong kuota API Fonnte. |
+| **Nilai Enum `notifikasi_jenis.PBG_JATUH_TEMPO_HARI_H`** | `[TIDAK DIPAKAI DALAM TRANSAKSI]` | [src/db/schema/enums.ts:61](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/enums.ts#L61), [src/modules/pbg/lib/reminder.ts:174](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/lib/reminder.ts#L174) | Cron otomatis saat ini memakai `'PBG_JATUH_TEMPO_H_MIN_3'` untuk rentang H s.d. H+3, dan aksi manual memakai `'MANUAL'`. | Nilai `'PBG_JATUH_TEMPO_HARI_H'` disiapkan pada tipe enum PostgreSQL tanpa pemicu terpisah saat ini. |
 | **Nilai Enum `jadwal_status.DITOLAK`** | `[TIDAK DIPAKAI DALAM TRANSAKSI]` | [src/db/schema/enums.ts:23](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/enums.ts#L23), [src/modules/verifikasi/actions.ts:65-78](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/verifikasi/actions.ts#L65-L78) | Enum PostgreSQL memuat nilai `DITOLAK`, namun aksi `verifikasiJadwalAction` saat menolak laporan secara sengaja mengembalikan status ke `BELUM_DIKERJAKAN` dengan catatan revisi. | Nilai enum `DITOLAK` tidak pernah dicatat pada baris data jadwal operasional nyata. |
 | **Fallback Mock URL Pratinjau R2** | `[MOCK]` (Kondisional) | [src/lib/storage.ts:211](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/storage.ts#L211) | Mengembalikan URL mock sintetis `https://mock-r2.simop.local/...` HANYA jika `NODE_ENV === 'test'` atau kredensial R2 belum dikonfigurasi. | Bukan *stub* permanen, melainkan *mock fallback* terisolasi untuk stabilitas pengujian unit. |
 | **Fallback Mock Database URL** | `[MOCK]` (Kondisional) | [src/lib/env.ts:37](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/env.ts#L37) | Mengembalikan `postgresql://mock:mock@localhost:5432/mock` HANYA saat pengujian atau flag `SKIP_ENV_VALIDATION=1`. | Menjamin build dan pengujian TypeScript statis dapat berjalan tanpa akses jaringan ke basis data Neon. |
@@ -361,11 +366,15 @@ Berikut merupakan daftar seluruh berkas sumber yang diperiksa secara langsung da
 50. `src/modules/tiket/lib/transitions.ts` (baris 1–72)
 51. `src/modules/tiket/schema.ts` (baris 1–22)
 52. `src/modules/tiket/queries.ts` (baris 1–123)
-53. `src/modules/pbg/actions.ts` (baris 1–240)
+53. `src/modules/pbg/actions.ts` (baris 1–307)
 54. `src/modules/pbg/schema.ts` (baris 1–68)
-55. `src/modules/pbg/queries.ts` (baris 1–131)
-56. `src/modules/profil/actions.ts` (baris 1–40)
-57. `src/modules/profil/schema.ts` (baris 1–19)
-58. `src/modules/search/actions.ts` (baris 1–192)
-59. `src/modules/dashboard/queries.ts` (baris 1–239)
+55. `src/modules/pbg/queries.ts` (baris 1–188)
+56. `src/modules/pbg/lib/pengaturan.ts`, `template.ts`, `reminder.ts`
+57. `src/lib/wa.ts`
+58. `src/app/api/cron/pbg-reminder/route.ts`
+59. `drizzle/0005_pale_rawhide_kid.sql`
+60. `src/modules/profil/actions.ts` (baris 1–40)
+61. `src/modules/profil/schema.ts` (baris 1–19)
+62. `src/modules/search/actions.ts` (baris 1–192)
+63. `src/modules/dashboard/queries.ts` (baris 1–239)
 

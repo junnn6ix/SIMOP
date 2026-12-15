@@ -1,0 +1,23 @@
+/* Genesis Light Theme — derived from docs/DESIGN.md */
+:root {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --surface-2: #F4F4F6;
+  --border: #E8E8EC;
+  --border-strong: #D4D4DC;
+  --text-1: #0A0A0A;
+  --text-2: #6B6B6B;
+  --text-3: #9C9C9C;
+  --accent: #6366F1;
+  --accent-2: #4F46E5;
+  --accent-ink: #FFFFFF;
+  --success: #10B981;
+  --success-bg: rgba(16, 185, 129, 0.12);
+  --warning: #F59E0B;
+  --warning-bg: rgba(245, 158, 11, 0.12);
+  --error: #EF4444;
+  --error-bg: rgba(239, 68, 68, 0.12);
+  --font-display: 'General Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}

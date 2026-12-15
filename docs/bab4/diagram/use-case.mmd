@@ -1,40 +1,70 @@
 flowchart LR
     Admin([Administrator])
     Pegawai([Pegawai / Staf Dinas])
+    Cron([Cron Scheduler / Sistem])
 
     subgraph SIMOP ["Sistem Informasi Operasional & Pelayanan (SIMOP DPMPTSP)"]
         UC01["UC-01 Autentikasi Masuk Akun"]
-        UC02["UC-02 Kelola Data & Akun Pegawai"]
-        UC03["UC-03 Atur Penugasan & Jadwal Dinas"]
-        UC04["UC-04 Lapor Bukti Tugas & Unggah Berkas"]
-        UC05["UC-05 Verifikasi Laporan Tugas Dinas"]
-        UC06["UC-06 Kelola Inventaris & Penyesuaian Stok"]
-        UC07["UC-07 Ajukan Tiket Layanan & Kerusakan"]
-        UC08["UC-08 Proses & Setujui Tiket Layanan"]
-        UC09["UC-09 Monitoring Retribusi PBG & SKRD"]
-        UC10["UC-10 Ubah Kata Sandi Mandiri"]
-        UC11["UC-11 Pencarian Cepat Global (Cmd+K)"]
-        
+        UC02["UC-02 Terminasi Sesi Pengguna"]
+        UC03["UC-03 Daftar Akun Staf Pegawai"]
+        UC04["UC-04 Perbarui Profil Aparatur"]
+        UC05["UC-05 Ubah Status Keaktifan Akun"]
+        UC06["UC-06 Reset Kata Sandi Pegawai"]
+        UC07["UC-07 Buat Jadwal Dinas Rentang Tanggal"]
+        UC08["UC-08 Hapus Penugasan Jadwal Dinas"]
+        UC09["UC-09 Lapor Bukti Pelaksanaan Tugas"]
+        UC10["UC-10 Verifikasi Laporan Tugas Dinas"]
+        UC11["UC-11 Kelola Katalog & Arsip Barang"]
+        UC12["UC-12 Sesuaikan Kuantitas Stok Fisik"]
+        UC13["UC-13 Ajukan Tiket Barang & Kerusakan"]
+        UC14["UC-14 Setujui (ACC) Tiket Layanan"]
+        UC15["UC-15 Perbarui Status Lanjutan Tiket"]
+        UC16["UC-16 Kelola Ketetapan Retribusi PBG"]
+        UC17["UC-17 Monitor Pelunasan & Jatuh Tempo H-3"]
+        UC18["UC-18 Ubah Kata Sandi Mandiri"]
+        UC19["UC-19 Pencarian Cepat Global (Cmd+K)"]
+        UC20["UC-20 Visualisasi Dashboard Terpadu"]
+        UC21["UC-21 Atur Bot WA & Template PBG"]
+        UC22["UC-22 Kirim Pengingat Retribusi PBG"]
+
         UC_Upload["Unggah Bukti ke Cloudflare R2"]
+        UC_Preview["Pratinjau Bukti Cloudflare R2"]
         UC_PotongStok["Potong Stok Barang Otomatis"]
+        UC_WaSend["Kirim Pesan via WaSender / Fonnte"]
     end
 
     Admin --> UC01
     Admin --> UC02
     Admin --> UC03
+    Admin --> UC04
     Admin --> UC05
     Admin --> UC06
+    Admin --> UC07
     Admin --> UC08
-    Admin --> UC09
     Admin --> UC10
     Admin --> UC11
+    Admin --> UC12
+    Admin --> UC14
+    Admin --> UC15
+    Admin --> UC16
+    Admin --> UC17
+    Admin --> UC18
+    Admin --> UC19
+    Admin --> UC20
+    Admin --> UC21
+    Admin --> UC22
 
     Pegawai --> UC01
-    Pegawai --> UC04
-    Pegawai --> UC07
-    Pegawai --> UC10
-    Pegawai --> UC11
+    Pegawai --> UC02
+    Pegawai --> UC09
+    Pegawai --> UC13
+    Pegawai --> UC18
+    Pegawai --> UC19
+    Pegawai --> UC20
 
-    UC04 -.->|«include»| UC_Upload
-    UC08 -.->|«include»| UC_PotongStok
+    Cron --> UC22
 
+    UC09 -.->|«include»| UC_Upload
+    UC10 -.->|«include»| UC_Preview
+    UC14 -.->|«include»| UC_PotongStok
+    UC22 -.->|«include»| UC_WaSend

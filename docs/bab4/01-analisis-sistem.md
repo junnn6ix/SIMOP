@@ -33,11 +33,13 @@ Berdasarkan hasil penelusuran terhadap implementasi *Server Actions*, *Route Han
 | **FR-18** | Perubahan Kata Sandi Mandiri Aparatur | Admin, Pegawai | Pengguna mengubah kata sandi akun secara mandiri dengan validasi kecocokan sandi lama dan otomatis mencabut sesi aktif pada perangkat lain (*revoke other sessions*). | [src/modules/profil/actions.ts:8-40](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/profil/actions.ts#L8-L40), [src/modules/profil/schema.ts:3-17](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/profil/schema.ts#L3-L17) | Lengkap |
 | **FR-19** | Pencarian Cepat Global Terisolasi Peran (Cmd+K) | Admin, Pegawai | Pengguna melakukan pencarian lintas entitas data (maksimal 8 hasil relevan) dengan penyaringan ketat: Admin dapat mencari pegawai, barang, dan PBG; Pegawai hanya dapat mencari jadwal tugas sendiri dan barang aktif. | [src/modules/search/actions.ts:26-192](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/search/actions.ts#L26-L192), [src/components/shared/CommandMenu.tsx:1-120](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/components/shared/CommandMenu.tsx#L1-L120) | Lengkap |
 | **FR-20** | Visualisasi Kinerja Operasional pada Dashboard Terpadu | Admin, Pegawai | Menyajikan statistik harian: Donut Chart distribusi tugas 4 tipe lokasi & alert operasional untuk Admin; ringkasan tugas mingguan berstandar WIB & Progress Ring untuk Pegawai. | [src/modules/dashboard/queries.ts:60-239](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/dashboard/queries.ts#L60-L239), [src/app/(app)/dashboard/page.tsx:16-43](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/dashboard/page.tsx#L16-L43) | Lengkap |
+| **FR-21** | Pengaturan Bot WhatsApp & Template Pengingat PBG | Admin | Administrator mengaktifkan/menonaktifkan bot WhatsApp (`wa_bot_aktif`), menyunting template pesan pengingat dengan placeholder dinamis (`{pemohon}`, `{nominal}`, `{jatuh_tempo}`, `{no_skrd}`), serta melihat pratinjau pesan dan riwayat pengiriman. | [src/modules/pbg/actions.ts:255-263](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L255-L263), [src/modules/pbg/components/WaBotSettingsPanel.tsx](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/components/WaBotSettingsPanel.tsx), [src/modules/pbg/lib/pengaturan.ts](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/lib/pengaturan.ts) | Lengkap |
+| **FR-22** | Pengingat Retribusi PBG Otomatis (Cron) & Manual | Cron Scheduler, Admin | Sistem menjadwalkan pengingat harian pukul 09.00 WIB (`02.00 UTC`) untuk tagihan `BELUM_BAYAR` rentang H s.d. H+3 secara idempoten (`PENDING` $\to$ `TERKIRIM`/`DRY_RUN`/`GAGAL`) melalui `FonnteWaSender` / `ConsoleWaSender`, serta mendukung pemicu manual (maks 1 pesan/jam/PBG). | [src/app/api/cron/pbg-reminder/route.ts:31-67](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/api/cron/pbg-reminder/route.ts#L31-L67), [src/modules/pbg/lib/reminder.ts:146-325](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/lib/reminder.ts#L146-L325), [src/lib/wa.ts](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/wa.ts), [src/modules/pbg/actions.ts:272-307](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L272-L307) | Lengkap |
 
-Tabel 4.8 memperlihatkan 20 butir kebutuhan fungsional nyata yang seluruhnya didukung oleh baris kode konkret pada sistem SIMOP DPMPTSP. Analisis ini membuktikan beberapa fakta penting:
+Tabel 4.8 memperlihatkan 22 butir kebutuhan fungsional nyata yang seluruhnya didukung oleh baris kode konkret pada sistem SIMOP DPMPTSP. Analisis ini membuktikan beberapa fakta penting:
 1. **CRUD Katalog Barang & Penyesuaian Stok (FR-11 & FR-12)**: Terbukti lengkap di kode sumber melalui `createBarangAction`, `updateBarangAction`, `adjustStokAction`, dan `deleteOrArchiveBarangAction`.
 2. **Pemotongan Stok Otomatis Saat ACC Tiket (FR-14)**: Terbukti nyata pada `src/modules/tiket/actions.ts:112-149`. Pemotongan kuantitas stok di tabel `barang` dan pencatatan riwayat `stok_log` dieksekusi secara atomik dalam satu transaksi SQL (`db.transaction()`).
-3. **Pengiriman WhatsApp Otomatis**: TIDAK DITEMUKAN DI KODE / `[DITANGGUHKAN SEMENTARA DI FASE 4]` berdasarkan catatan keputusan arsitektur [docs/DECISIONS.md:121-128](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/docs/DECISIONS.md#L121-L128). Oleh sebab itu, pengiriman pesan WhatsApp otomatis tidak dicantumkan sebagai kebutuhan fungsional yang aktif.
+3. **Otomatisasi Pengingat WhatsApp & Cron PBG (FR-21 & FR-22)**: Diaktifkan penuh pada Fase 4b melalui `FonnteWaSender` (`POST https://api.fonnte.com/send`), fallback otomatis `ConsoleWaSender` (*dry-run*) bila `FONNTE_TOKEN` kosong atau toggle nonaktif, serta endpoint cron `GET /api/cron/pbg-reminder` terproteksi `CRON_SECRET`.
 4. **Hapus Data Pegawai**: Sistem TIDAK MENYEDIAKAN fungsi *hard delete* untuk pegawai guna menjaga keutuhan riwayat tugas dan audit tiket. Pengelolaan status dilakukan melalui penonaktifan atomik akun (`togglePegawaiStatusAction`) pada FR-05.
 
 ---
@@ -71,61 +73,93 @@ Pemodelan berorientasi objek sistem SIMOP DPMPTSP digambarkan menggunakan notasi
 
 ### 4.4.3.1 Use Case Diagram
 
-*Use Case Diagram* menyajikan interaksi fungsional antara aktor pengguna dengan sistem SIMOP DPMPTSP. Berdasarkan hasil verifikasi kode sumber, teridentifikasi 2 (dua) aktor utama manusia yang berinteraksi dengan sistem, yaitu:
-1. **Administrator (Admin)**: Aparatur dinas yang memiliki wewenang penuh dalam mengelola data kepegawaian, membuat jadwal penugasan kedinasan, memverifikasi bukti pelaksanaan tugas, mengelola inventaris aset/ATK, memproses tiket layanan permohonan sarana, dan mengontrol ketetapan retribusi PBG.
-2. **Pegawai (Staf Dinas)**: Aparatur pelaksana yang memiliki hak akses terbatas untuk melihat linimasa jadwal tugas mandiri, mengunggah bukti foto lapangan, mengajukan tiket layanan barang/kerusakan, memantau riwayat tiket, dan mengubah kata sandi akun secara mandiri.
+*Use Case Diagram* menyajikan interaksi fungsional antara aktor pengguna dan sistem eksternal dengan sistem SIMOP DPMPTSP. Berdasarkan hasil verifikasi kode sumber, teridentifikasi 3 (tiga) aktor yang berinteraksi dengan sistem, yaitu:
+1. **Administrator (Admin)**: Aparatur dinas yang memiliki wewenang penuh dalam mengelola data kepegawaian, membuat jadwal penugasan kedinasan, memverifikasi bukti pelaksanaan tugas, mengelola inventaris aset/ATK, memproses tiket layanan permohonan sarana, mengontrol ketetapan retribusi PBG, serta mengatur bot WhatsApp dan memicu pengingat manual.
+2. **Pegawai (Staf Dinas)**: Aparatur pelaksana yang memiliki hak akses terbatas untuk melihat linimasa jadwal tugas mandiri, mengunggah bukti foto lapangan, mengajukan tiket layanan barang/kerusakan, memantau riwayat tiket, melihat dashboard pribadi, melakukan pencarian global terbatas, dan mengubah kata sandi akun secara mandiri.
+3. **Cron Scheduler (Vercel Cron / Sistem)**: Aktor penjadwal otomatis yang memanggil endpoint `GET /api/cron/pbg-reminder` setiap hari pukul 09.00 WIB (`02.00 UTC`) dengan otorisasi header `Authorization: Bearer CRON_SECRET` untuk mengeksekusi pengiriman pengingat H-3 retribusi PBG.
 
-Aktor sistem otomatis (*Cron Scheduler*) **tidak disertakan** sebagai aktor aktif karena rute cron dan layanan pengingat otomatis WhatsApp berada pada status ditangguhkan sementara (`[DITANGGUHKAN SEMENTARA DI FASE 4]`).
-
-Berikut merupakan visualisasi *Use Case Diagram* sistem SIMOP DPMPTSP yang disajikan pada Gambar 4.1.
+Berikut merupakan visualisasi *Use Case Diagram* sistem SIMOP DPMPTSP yang disajikan pada Gambar 4.1 (memetakan 1-ke-1 seluruh 22 Kebutuhan Fungsional `FR-01` s.d. `FR-22`).
 
 ```mermaid
 flowchart LR
     Admin([Administrator])
     Pegawai([Pegawai / Staf Dinas])
+    Cron([Cron Scheduler / Sistem])
 
     subgraph SIMOP ["Sistem Informasi Operasional & Pelayanan (SIMOP DPMPTSP)"]
         UC01["UC-01 Autentikasi Masuk Akun"]
-        UC02["UC-02 Kelola Data & Akun Pegawai"]
-        UC03["UC-03 Atur Penugasan & Jadwal Dinas"]
-        UC04["UC-04 Lapor Bukti Tugas & Unggah Berkas"]
-        UC05["UC-05 Verifikasi Laporan Tugas Dinas"]
-        UC06["UC-06 Kelola Inventaris & Penyesuaian Stok"]
-        UC07["UC-07 Ajukan Tiket Layanan & Kerusakan"]
-        UC08["UC-08 Proses & Setujui Tiket Layanan"]
-        UC09["UC-09 Monitoring Retribusi PBG & SKRD"]
-        UC10["UC-10 Ubah Kata Sandi Mandiri"]
-        UC11["UC-11 Pencarian Cepat Global (Cmd+K)"]
-        
+        UC02["UC-02 Terminasi Sesi Pengguna"]
+        UC03["UC-03 Daftar Akun Staf Pegawai"]
+        UC04["UC-04 Perbarui Profil Aparatur"]
+        UC05["UC-05 Ubah Status Keaktifan Akun"]
+        UC06["UC-06 Reset Kata Sandi Pegawai"]
+        UC07["UC-07 Buat Jadwal Dinas Rentang Tanggal"]
+        UC08["UC-08 Hapus Penugasan Jadwal Dinas"]
+        UC09["UC-09 Lapor Bukti Pelaksanaan Tugas"]
+        UC10["UC-10 Verifikasi Laporan Tugas Dinas"]
+        UC11["UC-11 Kelola Katalog & Arsip Barang"]
+        UC12["UC-12 Sesuaikan Kuantitas Stok Fisik"]
+        UC13["UC-13 Ajukan Tiket Barang & Kerusakan"]
+        UC14["UC-14 Setujui (ACC) Tiket Layanan"]
+        UC15["UC-15 Perbarui Status Lanjutan Tiket"]
+        UC16["UC-16 Kelola Ketetapan Retribusi PBG"]
+        UC17["UC-17 Monitor Pelunasan & Jatuh Tempo H-3"]
+        UC18["UC-18 Ubah Kata Sandi Mandiri"]
+        UC19["UC-19 Pencarian Cepat Global (Cmd+K)"]
+        UC20["UC-20 Visualisasi Dashboard Terpadu"]
+        UC21["UC-21 Atur Bot WA & Template PBG"]
+        UC22["UC-22 Kirim Pengingat Retribusi PBG"]
+
         UC_Upload["Unggah Bukti ke Cloudflare R2"]
+        UC_Preview["Pratinjau Bukti Cloudflare R2"]
         UC_PotongStok["Potong Stok Barang Otomatis"]
+        UC_WaSend["Kirim Pesan via WaSender / Fonnte"]
     end
 
     Admin --> UC01
     Admin --> UC02
     Admin --> UC03
+    Admin --> UC04
     Admin --> UC05
     Admin --> UC06
+    Admin --> UC07
     Admin --> UC08
-    Admin --> UC09
     Admin --> UC10
     Admin --> UC11
+    Admin --> UC12
+    Admin --> UC14
+    Admin --> UC15
+    Admin --> UC16
+    Admin --> UC17
+    Admin --> UC18
+    Admin --> UC19
+    Admin --> UC20
+    Admin --> UC21
+    Admin --> UC22
 
     Pegawai --> UC01
-    Pegawai --> UC04
-    Pegawai --> UC07
-    Pegawai --> UC10
-    Pegawai --> UC11
+    Pegawai --> UC02
+    Pegawai --> UC09
+    Pegawai --> UC13
+    Pegawai --> UC18
+    Pegawai --> UC19
+    Pegawai --> UC20
 
-    UC04 -.->|«include»| UC_Upload
-    UC08 -.->|«include»| UC_PotongStok
+    Cron --> UC22
+
+    UC09 -.->|«include»| UC_Upload
+    UC10 -.->|«include»| UC_Preview
+    UC14 -.->|«include»| UC_PotongStok
+    UC22 -.->|«include»| UC_WaSend
 ```
 **Gambar 4.1** *Use Case Diagram* Sistem SIMOP DPMPTSP Kabupaten Karawang  
 *(Kode sumber berkas diagram mandiri tersimpan di `docs/bab4/diagram/use-case.puml` dan `docs/bab4/diagram/use-case.mmd`)*
 
-Gambar 4.1 mendeskripsikan 11 *use case* utama dan 2 *use case* relasi `<<include>>`:
-- Relasi `<<include>>` dari UC-04 ke *Unggah Bukti ke Cloudflare R2* terjadi karena proses penyerahan laporan tugas dinas secara mutlak mewajibkan adanya berkas foto bukti kegiatan yang diunggah langsung ke penyimpanan Cloudflare R2 melalui presigned URL.
-- Relasi `<<include>>` dari UC-08 ke *Potong Stok Barang Otomatis* terjadi karena aksi persetujuan (ACC) pada tiket bertipe permohonan barang secara inheren memicu pemotongan kuantitas stok barang dan pencatatan audit pada log persediaan dalam satu transaksi basis data.
+Gambar 4.1 mendeskripsikan 22 *use case* utama (`UC-01` s.d. `UC-22`) yang berkorespondensi langsung satu-berbanding-satu dengan `FR-01` s.d. `FR-22`, serta 4 *use case* relasi `<<include>>`:
+- Relasi `<<include>>` dari UC-09 ke *Unggah Bukti ke Cloudflare R2* terjadi karena proses penyerahan laporan tugas dinas secara mutlak mewajibkan adanya berkas foto bukti kegiatan yang diunggah langsung ke penyimpanan Cloudflare R2 melalui presigned URL.
+- Relasi `<<include>>` dari UC-10 ke *Pratinjau Bukti Cloudflare R2* terjadi karena verifikator meninjau foto/dokumen bukti melalui endpoint `/api/uploads/preview` sebelum mengambil keputusan ACC/revisi.
+- Relasi `<<include>>` dari UC-14 ke *Potong Stok Barang Otomatis* terjadi karena aksi persetujuan (ACC) pada tiket bertipe permohonan barang secara inheren memicu pemotongan kuantitas stok barang dan pencatatan audit pada log persediaan dalam satu transaksi basis data.
+- Relasi `<<include>>` dari UC-22 ke *Kirim Pesan via WaSender / Fonnte* terjadi karena baik eksekusi cron otomatis maupun pemicu manual sama-sama memanggil orkestrator `runPbgReminder` yang meneruskan pengiriman ke `FonnteWaSender` atau `ConsoleWaSender` (*dry-run*).
 
 Rincian spesifikasi naratif dan interaksi stimulus-respon dari masing-masing *use case* dijabarkan pada subbagian berikut:
 
@@ -440,6 +474,44 @@ Berikut merupakan alur interaksi stimulus-respon dari UC-11 yang disajikan pada 
 | 3 | Pengguna memilih salah satu baris hasil pencarian. | Dialog pencarian tertutup dan peramban berpindah secara langsung ke URL tujuan hasil terpilih. | [src/components/shared/CommandMenu.tsx:80-95](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/components/shared/CommandMenu.tsx#L80-L95) |
 
 Tabel 4.31 menunjukkan ketatnya isolasi data antar-peran, di mana staf pegawai tidak dapat membocorkan atau mencari data rahasia retribusi PBG maupun identitas pegawai lainnya melalui kotak pencarian global.
+
+#### 12. Rekapitulasi Spesifikasi 22 Use Case (Penyelarasan 1-ke-1 dengan FR-01 s.d. FR-22)
+
+Agar setiap kebutuhan fungsional pada Tabel 4.8 memiliki representasi kasus penggunaan yang utuh pada Gambar 4.1, Tabel 4.31A menyajikan pemetaan spesifikasi seluruh 22 *use case* (`UC-01` s.d. `UC-22`), sementara Tabel 4.31B merinci alur stimulus-respon untuk dua *use case* baru Fase 4b (`UC-21` dan `UC-22`).
+
+**Tabel 4.31A** Rekapitulasi Spesifikasi 22 Use Case Sistem SIMOP DPMPTSP
+| ID Use Case | Nama Use Case | FR Terkait | Aktor | Prakondisi & Pascakondisi Ringkas |
+| :--- | :--- | :---: | :--- | :--- |
+| **UC-01** | Autentikasi Masuk Akun | FR-01 | Admin, Pegawai | Pengguna di `/login` $\to$ sesi cookie `HttpOnly` terbentuk dan dialihkan ke `/dashboard`. |
+| **UC-02** | Terminasi Sesi Pengguna | FR-02 | Admin, Pegawai | Pengguna terautentikasi klik *Keluar* $\to$ sesi dicabut dari DB & diarahkan ke `/login`. |
+| **UC-03** | Daftar Akun Staf Pegawai | FR-03 | Admin | Admin mengisi form pegawai baru $\to$ baris `users` & `accounts` (`@simop.local`) tersimpan. |
+| **UC-04** | Perbarui Profil Aparatur | FR-04 | Admin | Admin menyunting nama, NIP, atau bidang pegawai $\to$ data `users` diperbarui. |
+| **UC-05** | Ubah Status Keaktifan Akun | FR-05 | Admin | Admin menonaktifkan/mengaktifkan akun $\to$ `aktif`/`banned` berubah dan sesi aktif dicabut. |
+| **UC-06** | Reset Kata Sandi Pegawai | FR-06 | Admin | Admin mereset sandi staf $\to$ hash sandi baru di `accounts` tersimpan dan sesi dicabut. |
+| **UC-07** | Buat Jadwal Dinas Rentang Tanggal | FR-07 | Admin | Admin memilih pegawai & rentang $\le 31$ hari $\to$ baris `jadwal` harian WIB terbentuk. |
+| **UC-08** | Hapus Penugasan Jadwal Dinas | FR-08 | Admin | Jadwal belum `SELESAI` $\to$ baris `jadwal` dan objek R2 terkait dihapus. |
+| **UC-09** | Lapor Bukti Pelaksanaan Tugas | FR-09 | Pegawai | Unggah foto/PDF via presigned R2 $\to$ status jadwal menjadi `MENUNGGU_VERIFIKASI`. |
+| **UC-10** | Verifikasi Laporan Tugas Dinas | FR-10 | Admin | Admin meninjau bukti R2 $\to$ ACC (`SELESAI`) atau Tolak (`BELUM_DIKERJAKAN` + catatan). |
+| **UC-11** | Kelola Katalog & Arsip Barang | FR-11 | Admin | Admin membuat/mengubah/mengarsipkan/memulihkan item `barang` inventaris. |
+| **UC-12** | Sesuaikan Kuantitas Stok Fisik | FR-12 | Admin | Admin menambah/mengurangi stok dalam transaksi atomik + mencatat `stok_log`. |
+| **UC-13** | Ajukan Tiket Barang & Kerusakan | FR-13 | Pegawai | Pegawai mengajukan tiket $\to$ `tiket` baru tercatat dengan nomor `TKT-YYYYMMDD-XXXX`. |
+| **UC-14** | Setujui (ACC) Tiket Layanan | FR-14 | Admin | Klaim atomik `MENUNGGU` $\to$ `ACC` dan potong stok otomatis (`stok_log` `KELUAR`). |
+| **UC-15** | Perbarui Status Lanjutan Tiket | FR-15 | Admin | Admin mengubah status tiket menjadi `MAINTENANCE`, `DITOLAK`, atau `SELESAI`. |
+| **UC-16** | Kelola Ketetapan Retribusi PBG | FR-16 | Admin | Admin mencatat, mengubah, atau menghapus data `pbg` (validasi SKRD unik & WA `628xxx`). |
+| **UC-17** | Monitor Pelunasan & Jatuh Tempo H-3 | FR-17 | Admin | Admin memfilter jatuh tempo $\le 3$ hari WIB serta menandai/membatalkan status `LUNAS`. |
+| **UC-18** | Ubah Kata Sandi Mandiri | FR-18 | Admin, Pegawai | Pengguna memverifikasi sandi lama $\to$ sandi baru tersimpan & sesi perangkat lain dicabut. |
+| **UC-19** | Pencarian Cepat Global (Cmd+K) | FR-19 | Admin, Pegawai | Pengguna mengetik $\ge 2$ huruf $\to$ tampil maks 8 hasil terisolasi sesuai peran. |
+| **UC-20** | Visualisasi Dashboard Terpadu | FR-20 | Admin, Pegawai | Sistem menampilkan Donut Chart & Alert (Admin) atau Progress Ring & Linimasa (Pegawai). |
+| **UC-21** | Atur Bot WA & Template PBG | FR-21 | Admin | Admin menyetel `wa_bot_aktif` & template pesan di `pengaturan`, plus melihat pratinjau. |
+| **UC-22** | Kirim Pengingat Retribusi PBG | FR-22 | Cron Scheduler, Admin | Sistem mengirim pengingat H-3 via `FonnteWaSender` / `ConsoleWaSender` & mencatat `notifikasi_log`. |
+
+**Tabel 4.31B** Stimulus-Respon UC-21 & UC-22 (Bot WhatsApp & Cron Pengingat PBG)
+| No | Aktor (Stimulus) | Sistem (Respon) | Bukti Kode Sumber (*File:Baris*) |
+| :---: | :--- | :--- | :--- |
+| 1 | Admin membuka `/admin/pbg?tab=pengaturan`, mengubah toggle bot atau template, lalu klik *Simpan Pengaturan*. | Server Action `saveWaBotSettingsAction` memvalidasi peran ADMIN + Zod, lalu menyimpan `wa_bot_aktif` dan `wa_template_reminder` ke tabel `pengaturan`. | [src/modules/pbg/actions.ts:255-263](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L255-L263) |
+| 2 | Cron Scheduler memanggil `GET /api/cron/pbg-reminder` pukul 09.00 WIB dengan header `Authorization: Bearer CRON_SECRET`. | Route Handler memverifikasi token menggunakan `crypto.timingSafeEqual`, lalu memanggil `runPbgReminder({ trigger: 'CRON' })`. | [src/app/api/cron/pbg-reminder/route.ts:31-56](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/api/cron/pbg-reminder/route.ts#L31-L56) |
+| 3 | *(Alternatif Manual)* Admin menekan *"Kirim Sekarang"* atau aksi baris *"Kirim Pengingat WA"*. | Server Action `triggerPbgReminderAction` memanggil `runPbgReminder({ trigger: 'MANUAL' })` dengan pembatasan maks 1 pesan manual per jam per tagihan. | [src/modules/pbg/actions.ts:272-307](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/actions.ts#L272-L307), [src/modules/pbg/lib/reminder.ts:187-204](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/lib/reminder.ts#L187-L204) |
+| 4 | - | Sistem menyisipkan baris `notifikasi_log` berstatus `PENDING` (`ON CONFLICT DO NOTHING` / klaim ulang $>10$ menit), mengirim via `FonnteWaSender` atau `ConsoleWaSender` (*dry-run*), lalu memperbarui status menjadi `TERKIRIM`, `DRY_RUN`, atau `GAGAL` dengan nomor WA tersensor. | [src/modules/pbg/lib/reminder.ts:211-315](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/pbg/lib/reminder.ts#L211-L315), [src/lib/wa.ts:12-136](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/lib/wa.ts#L12-L136) |
 
 ---
 
@@ -821,15 +893,15 @@ Berikut merupakan kamus data untuk tabel `notifikasi_log` yang disajikan pada Ta
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `text` | Primary Key | `crypto.randomUUID()` | Pengenal unik log notifikasi. |
 | `pbg_id` | `text` | NOT NULL, FK `pbg.id` | - | Kunci tamu merujuk ke tagihan retribusi terkait (CASCADE). |
-| `jenis` | `notifikasi_jenis` | NOT NULL | - | Jenis pemicu: `PBG_JATUH_TEMPO_H_MIN_3` atau `PBG_JATUH_TEMPO_HARI_H`. |
-| `jatuh_tempo_snapshot`| `timestamp with tz` | NOT NULL | - | Salinan tanggal jatuh tempo saat pengiriman dilakukan. |
-| `status` | `notifikasi_status`| NOT NULL | `'TERKIRIM'` | Status pengiriman: `'TERKIRIM'` atau `'GAGAL'`. |
+| `jenis` | `notifikasi_jenis` | NOT NULL | - | Jenis pemicu: `PBG_JATUH_TEMPO_H_MIN_3`, `PBG_JATUH_TEMPO_HARI_H`, atau `MANUAL`. |
+| `jatuh_tempo_snapshot`| `timestamp with tz` | NOT NULL | - | Salinan deterministik tanggal jatuh tempo (`00:00:00+07:00` untuk cron; stempel waktu eksekusi untuk manual). |
+| `status` | `notifikasi_status`| NOT NULL | `'TERKIRIM'` | Status pengiriman: `'TERKIRIM'`, `'GAGAL'`, `'DRY_RUN'`, atau `'PENDING'`. |
 | `pesan` | `text` | NOT NULL | - | Salinan isi pesan pemberitahuan yang dikirimkan. |
-| `wa_tujuan` | `text` | NOT NULL | - | Nomor WhatsApp tujuan penerima pesan. |
-| `respons` | `text` | NULL | - | Tanggapan atau payload balikan dari gateway API pesan. |
+| `wa_tujuan` | `text` | NOT NULL | - | Nomor WhatsApp tujuan penerima pesan (disensor format `62812****7890` di log). |
+| `respons` | `text` | NULL | - | Tanggapan ringkas tersensor atau status error dari gateway API Fonnte / `DRY_RUN`. |
 | `created_at` | `timestamp with tz` | NOT NULL | `now()` | Stempel waktu log notifikasi dicatat. |
 
-Tabel `notifikasi_log` dilengkapi constraint unik komposit `CONSTRAINT unique_pbg_notifikasi UNIQUE (pbg_id, jenis, jatuh_tempo_snapshot)` ([src/db/schema/domain.ts:152-156](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/domain.ts#L152-L156)) yang dirancang untuk mencegah pengiriman pesan pengingat berulang pada siklus penagihan yang sama. Status tabel ini saat ini adalah `[SKEMA SAJA / TIDAK TERHUBUNG]` karena otomatisasi pengiriman pesan WhatsApp ditangguhkan sementara.
+Tabel 4.42 dilengkapi constraint unik komposit `CONSTRAINT unique_pbg_notifikasi UNIQUE (pbg_id, jenis, jatuh_tempo_snapshot)` ([src/db/schema/domain.ts:152-156](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/domain.ts#L152-L156)) yang digunakan secara aktif pada Fase 4b untuk menjamin idempotensi pengiriman cron (`ON CONFLICT DO NOTHING` dengan klaim status awal `PENDING` serta pemulihan baris menggantung $> 10$ menit).
 
 Berikut merupakan kamus data untuk tabel `pengaturan` yang disajikan pada Tabel 4.43.
 
@@ -1249,27 +1321,29 @@ Berikut merupakan matriks keterlacakan sistem SIMOP DPMPTSP yang disajikan pada 
 | ID Kebutuhan | Use Case Terkait | NFR Terkait | Halaman Antarmuka (*Page*) | Endpoint / Server Action | Tabel Basis Data Terkait | Status Pemenuhan |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **FR-01** | UC-01 | NFR-01, NFR-02, NFR-03 | `/login` | `POST /api/auth/sign-in/username` | `users`, `accounts`, `sessions`, `rate_limits` | Terpenuhi Penuh |
-| **FR-02** | UC-01 | NFR-01 | Semua Halaman | `POST /api/auth/sign-out` | `sessions` | Terpenuhi Penuh |
-| **FR-03** | UC-02 | NFR-02, NFR-04, NFR-09 | `/admin/pegawai` | `createPegawaiAction` | `users`, `accounts` | Terpenuhi Penuh |
-| **FR-04** | UC-02 | NFR-04, NFR-09 | `/admin/pegawai` | `updatePegawaiAction` | `users` | Terpenuhi Penuh |
-| **FR-05** | UC-02 | NFR-01, NFR-04, NFR-08 | `/admin/pegawai` | `togglePegawaiStatusAction` | `users`, `sessions` | Terpenuhi Penuh |
-| **FR-06** | UC-02 | NFR-01, NFR-02, NFR-04 | `/admin/pegawai` | `resetPegawaiPasswordAction` | `accounts`, `sessions` | Terpenuhi Penuh |
-| **FR-07** | UC-03 | NFR-04, NFR-09 | `/admin/jadwal` | `createJadwalRangeAction` | `jadwal`, `users` | Terpenuhi Penuh |
-| **FR-08** | UC-03 | NFR-04, NFR-05 | `/admin/jadwal` | `deleteJadwalAction` | `jadwal` | Terpenuhi Penuh |
-| **FR-09** | UC-04 | NFR-04, NFR-05, NFR-09 | `/pegawai/jadwal` | `/api/uploads/sign`, `submitLaporanAction` | `jadwal` | Terpenuhi Penuh |
-| **FR-10** | UC-05 | NFR-04, NFR-05, NFR-09 | `/admin/verifikasi` | `/api/uploads/preview`, `verifikasiJadwalAction` | `jadwal`, `users` | Terpenuhi Penuh |
-| **FR-11** | UC-06 | NFR-04, NFR-08, NFR-09 | `/admin/inventaris` | `createBarangAction`, `updateBarangAction`, `deleteOrArchiveBarangAction`, `restoreBarangAction` | `barang`, `stok_log`, `tiket` | Terpenuhi Penuh |
-| **FR-12** | UC-06 | NFR-04, NFR-08, NFR-09 | `/admin/inventaris` | `adjustStokAction` | `barang`, `stok_log` | Terpenuhi Penuh |
-| **FR-13** | UC-07 | NFR-04, NFR-09 | `/pegawai/tiket` | `createTiketAction` | `tiket`, `barang` | Terpenuhi Penuh |
-| **FR-14** | UC-08 | NFR-04, NFR-08 | `/admin/inventaris` | `accTiketAction` | `tiket`, `barang`, `stok_log` | Terpenuhi Penuh |
-| **FR-15** | UC-08 | NFR-04, NFR-09 | `/admin/inventaris` | `updateTiketStatusAction` | `tiket` | Terpenuhi Penuh |
-| **FR-16** | UC-09 | NFR-04, NFR-09 | `/admin/pbg` | `createPbgAction`, `updatePbgAction` | `pbg` | Terpenuhi Penuh |
-| **FR-17** | UC-09 | NFR-04, NFR-09 | `/admin/pbg` | `getPbgList`, `markPbgLunasAction`, `unmarkPbgLunasAction` | `pbg` | Terpenuhi Penuh |
-| **FR-18** | UC-10 | NFR-01, NFR-02, NFR-09 | `/pegawai/profil` | `changePasswordAction` | `accounts`, `sessions` | Terpenuhi Penuh |
-| **FR-19** | UC-11 | NFR-04, NFR-09 | Semua Halaman | `globalSearchAction` | `users`, `barang`, `jadwal`, `pbg` | Terpenuhi Penuh |
-| **FR-20** | - | NFR-04, NFR-07 | `/dashboard` | `getAdminDashboardStats`, `getPegawaiDashboardStats` | `users`, `jadwal`, `barang`, `tiket`, `pbg` | Terpenuhi Penuh |
+| **FR-02** | UC-02 | NFR-01 | Semua Halaman | `POST /api/auth/sign-out` | `sessions` | Terpenuhi Penuh |
+| **FR-03** | UC-03 | NFR-02, NFR-04, NFR-09 | `/admin/pegawai` | `createPegawaiAction` | `users`, `accounts` | Terpenuhi Penuh |
+| **FR-04** | UC-04 | NFR-04, NFR-09 | `/admin/pegawai` | `updatePegawaiAction` | `users` | Terpenuhi Penuh |
+| **FR-05** | UC-05 | NFR-01, NFR-04, NFR-08 | `/admin/pegawai` | `togglePegawaiStatusAction` | `users`, `sessions` | Terpenuhi Penuh |
+| **FR-06** | UC-06 | NFR-01, NFR-02, NFR-04 | `/admin/pegawai` | `resetPegawaiPasswordAction` | `accounts`, `sessions` | Terpenuhi Penuh |
+| **FR-07** | UC-07 | NFR-04, NFR-09 | `/admin/jadwal` | `createJadwalRangeAction` | `jadwal`, `users` | Terpenuhi Penuh |
+| **FR-08** | UC-08 | NFR-04, NFR-05 | `/admin/jadwal` | `deleteJadwalAction` | `jadwal` | Terpenuhi Penuh |
+| **FR-09** | UC-09 | NFR-04, NFR-05, NFR-09 | `/pegawai/jadwal` | `/api/uploads/sign`, `submitLaporanAction` | `jadwal` | Terpenuhi Penuh |
+| **FR-10** | UC-10 | NFR-04, NFR-05, NFR-09 | `/admin/verifikasi` | `/api/uploads/preview`, `verifikasiJadwalAction` | `jadwal`, `users` | Terpenuhi Penuh |
+| **FR-11** | UC-11 | NFR-04, NFR-08, NFR-09 | `/admin/inventaris` | `createBarangAction`, `updateBarangAction`, `deleteOrArchiveBarangAction`, `restoreBarangAction` | `barang`, `stok_log`, `tiket` | Terpenuhi Penuh |
+| **FR-12** | UC-12 | NFR-04, NFR-08, NFR-09 | `/admin/inventaris` | `adjustStokAction` | `barang`, `stok_log` | Terpenuhi Penuh |
+| **FR-13** | UC-13 | NFR-04, NFR-09 | `/pegawai/tiket` | `createTiketAction` | `tiket`, `barang` | Terpenuhi Penuh |
+| **FR-14** | UC-14 | NFR-04, NFR-08 | `/admin/inventaris` | `accTiketAction` | `tiket`, `barang`, `stok_log` | Terpenuhi Penuh |
+| **FR-15** | UC-15 | NFR-04, NFR-09 | `/admin/inventaris` | `updateTiketStatusAction` | `tiket` | Terpenuhi Penuh |
+| **FR-16** | UC-16 | NFR-04, NFR-09 | `/admin/pbg` | `createPbgAction`, `updatePbgAction`, `deletePbgAction` | `pbg` | Terpenuhi Penuh |
+| **FR-17** | UC-17 | NFR-04, NFR-09 | `/admin/pbg` | `getPbgList`, `markPbgLunasAction`, `unmarkPbgLunasAction` | `pbg` | Terpenuhi Penuh |
+| **FR-18** | UC-18 | NFR-01, NFR-02, NFR-09 | `/pegawai/profil` | `changePasswordAction` | `accounts`, `sessions` | Terpenuhi Penuh |
+| **FR-19** | UC-19 | NFR-04, NFR-09 | Semua Halaman | `globalSearchAction` | `users`, `barang`, `jadwal`, `pbg` | Terpenuhi Penuh |
+| **FR-20** | UC-20 | NFR-04, NFR-07 | `/dashboard` | `getAdminDashboardStats`, `getPegawaiDashboardStats` | `users`, `jadwal`, `barang`, `tiket`, `pbg` | Terpenuhi Penuh |
+| **FR-21** | UC-21 | NFR-04, NFR-09 | `/admin/pbg?tab=pengaturan` | `saveWaBotSettingsAction`, `getPengaturan` | `pengaturan` | Terpenuhi Penuh |
+| **FR-22** | UC-22 | NFR-04, NFR-08, NFR-09 | `/admin/pbg`, Cron | `GET /api/cron/pbg-reminder`, `triggerPbgReminderAction` | `pbg`, `notifikasi_log`, `pengaturan` | Terpenuhi Penuh |
 
-Tabel 4.44 membuktikan bahwa seluruh 20 kebutuhan fungsional (FR-01 hingga FR-20) telah terhubung secara utuh (*fully traced*) mulai dari antarmuka pengguna, lapisan pengendali RPC/API, aturan non-fungsional, hingga entitas tabel basis data relasional. Tidak ditemukan adanya *orphan requirement* (kebutuhan fungsional tanpa kode implementasi).
+Tabel 4.44 membuktikan bahwa seluruh 22 kebutuhan fungsional (FR-01 hingga FR-22) telah terhubung secara utuh (*fully traced*) 1-berbanding-1 dengan *Use Case* (`UC-01` s.d. `UC-22`), antarmuka pengguna, lapisan pengendali RPC/API, aturan non-fungsional, hingga entitas tabel basis data relasional. Tidak ditemukan adanya *orphan requirement* (kebutuhan fungsional tanpa kode implementasi).
 
 ---
 
@@ -1282,10 +1356,9 @@ Berdasarkan hasil perbandingan mendalam antara draf laporan awal (*draft lama*),
    - *Dampak Laporan*: Bab 4 tidak boleh mencantumkan istilah Prisma, `schema.prisma`, Express middleware, atau manual JWT signing. Seluruh penjelasan wajib berbasis Drizzle ORM dan Server Actions Next.js.
    - *Rekomendasi*: Selaraskan seluruh teks teori, diagram, dan kamus data agar mengacu pada Drizzle ORM dan Next.js App Router.
 
-2. **Penangguhan Fitur Otomatisasi Bot WhatsApp dan Cron Pengingat PBG (Fase 4)**:
-   - *Fakta di Kode Sumber*: Berdasarkan [docs/DECISIONS.md:121-128](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/docs/DECISIONS.md#L121-L128) dan [.env.example:39-44](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/.env.example#L39-L44), modul pengiriman pesan otomatis (`WaSender`, `FonnteWaSender`) dan Route Handler `/api/cron/pbg-reminder` **ditangguhkan sementara** demi fokus pada verifikasi domain dan integritas data retribusi PBG. Tabel `notifikasi_log` dan `pengaturan` berstatus `[SKEMA SAJA / TIDAK TERHUBUNG]`.
-   - *Dampak Laporan*: Mengklaim adanya sistem pengiriman pesan WhatsApp otomatis yang berjalan akan menjadi temuan fatal pemalsuan data (*hallucination*).
-   - *Rekomendasi*: Laporkan fitur ini secara transparan pada Bab 4 sebagai *fitur yang ditangguhkan pengembangannya pada Fase 4*, dan catat tabel `notifikasi_log` sebagai kesiapan skema masa depan (*future readiness*).
+2. **Aktivasi Fitur Otomatisasi Bot WhatsApp dan Cron Pengingat PBG (Fase 4b)**:
+   - *Fakta di Kode Sumber*: Berdasarkan [docs/DECISIONS.md:121-165](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/docs/DECISIONS.md#L121-L165), modul pengiriman pesan otomatis (`WaSender`, `FonnteWaSender`, `ConsoleWaSender` di `src/lib/wa.ts`), orkestrator `runPbgReminder` (`src/modules/pbg/lib/reminder.ts`), serta Route Handler `GET /api/cron/pbg-reminder` telah diimplementasikan aktif pada Fase 4b.
+   - *Dampak Laporan*: Bab 4 melaporkan fitur ini sebagai layanan aktif satu arah (*outbound notification*) untuk pengingat tagihan H-3, sekaligus mencatat secara jujur bahwa webhook balasan dua arah masih ditangguhkan.
 
 3. **Status Enumerasi `jadwal_status.DITOLAK` vs Alur Transisi Status Nyata**:
    - *Fakta di Kode Sumber*: Tipe enumerasi PostgreSQL `jadwal_status` memuat nilai `'DITOLAK'` ([src/db/schema/enums.ts:23](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/db/schema/enums.ts#L23)). Namun, logika Server Action penolakan `verifikasiJadwalAction` ([src/modules/verifikasi/actions.ts:72](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/modules/verifikasi/actions.ts#L72)) sengaja mengembalikan status baris menjadi `'BELUM_DIKERJAKAN'` disertai catatan revisi verifikator wajib agar staf aparatur dapat memperbaiki laporannya.
@@ -1355,4 +1428,8 @@ Berikut merupakan berkas-berkas sumber yang dibaca dan diverifikasi secara langs
 46. `drizzle/0002_canonical_pbg_schema.sql` (baris 1–36)
 47. `drizzle/0003_plain_blink.sql` (baris 1–12)
 48. `drizzle/0004_canonical_jadwal_tanggal.sql` (baris 1–6)
+49. `drizzle/0005_pale_rawhide_kid.sql` (baris 1–3)
+50. `src/lib/wa.ts` (baris 1–159)
+51. `src/modules/pbg/lib/reminder.ts`, `pengaturan.ts`, `template.ts`
+52. `src/app/api/cron/pbg-reminder/route.ts` (baris 1–68)
 

@@ -1,0 +1,23 @@
+/* Genesis Dark Theme — derived from docs/DESIGN.md */
+:root {
+  --bg: #0A0A0B;
+  --surface: #111113;
+  --surface-2: #18181B;
+  --border: #27272A;
+  --border-strong: #3F3F46;
+  --text-1: #FAFAFA;
+  --text-2: #A1A1AA;
+  --text-3: #71717A;
+  --accent: #6366F1;
+  --accent-2: #818CF8;
+  --accent-ink: #FFFFFF;
+  --success: #6EE7B7;
+  --success-bg: rgba(16, 185, 129, 0.15);
+  --warning: #FDE68A;
+  --warning-bg: rgba(245, 158, 11, 0.15);
+  --error: #FECACA;
+  --error-bg: rgba(239, 68, 68, 0.15);
+  --font-display: 'General Sans', 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}

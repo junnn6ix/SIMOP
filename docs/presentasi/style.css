@@ -1,0 +1,399 @@
+/* tpl-simop · Genesis Design System (docs/DESIGN.md)
+ * Built on html-ppt base.css + genesis-light / genesis-dark theme tokens.
+ * Typography scaled 1.65x for projector/presentation legibility.
+ */
+
+.tpl-simop {
+  font-family: var(--font-sans, 'DM Sans', system-ui, sans-serif);
+  color: var(--text-1);
+  background: var(--bg);
+}
+
+.tpl-simop .slide {
+  padding: 32px 52px 52px 52px;
+  background: var(--bg);
+  overflow-y: auto;
+}
+
+.tpl-simop .kicker {
+  font-family: var(--font-mono, monospace);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 10px 0;
+}
+
+.tpl-simop .h1 {
+  font-family: var(--font-display, 'General Sans', sans-serif);
+  font-size: clamp(40px, 4.6vw, 66px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0 0 18px 0;
+  color: var(--text-1);
+}
+
+.tpl-simop .h2 {
+  font-family: var(--font-display, 'General Sans', sans-serif);
+  font-size: clamp(36px, 4vw, 54px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin: 0 0 18px 0;
+  color: var(--text-1);
+}
+
+.tpl-simop .lede {
+  font-size: 26px;
+  line-height: 1.48;
+  color: var(--text-2);
+  max-width: 78ch;
+  margin: 0;
+}
+
+.tpl-simop .mono {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--surface-2, #F4F4F6);
+  border: 1px solid var(--border);
+  color: var(--text-1);
+}
+
+/* Chips (Genesis: rounded-full) */
+.tpl-simop .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.tpl-simop .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 15px;
+  border-radius: 9999px;
+  font-size: 19px;
+  font-weight: 500;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+.tpl-simop .chip-success {
+  background: var(--success-bg, rgba(16, 185, 129, 0.12));
+  border-color: transparent;
+  color: var(--success, #10B981);
+  font-weight: 600;
+}
+
+.tpl-simop .chip-warning {
+  background: var(--warning-bg, rgba(245, 158, 11, 0.12));
+  border-color: transparent;
+  color: var(--warning, #F59E0B);
+  font-weight: 600;
+}
+
+.tpl-simop .chip-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* Grids (Genesis: 4px base unit) */
+.tpl-simop .grid {
+  display: grid;
+  gap: 18px;
+}
+.tpl-simop .grid.g2 { grid-template-columns: 1fr 1fr; }
+.tpl-simop .grid.g3 { grid-template-columns: repeat(3, 1fr); }
+.tpl-simop .grid.g4 { grid-template-columns: repeat(4, 1fr); }
+.tpl-simop .grid.g-wide-left { grid-template-columns: 1.35fr 0.65fr; }
+.tpl-simop .grid.g-wide-right { grid-template-columns: 1fr 1fr; }
+
+/* Cards (Genesis: white/dark surface, 1px border, 12px radius, flat + subtle hover) */
+.tpl-simop .card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.tpl-simop .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.tpl-simop .card h4 {
+  font-family: var(--font-display, 'General Sans', sans-serif);
+  margin: 0 0 10px 0;
+  font-size: 25.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+
+.tpl-simop .card p,
+.tpl-simop .card li {
+  font-size: 21.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+  margin: 0;
+}
+
+.tpl-simop .card ul {
+  margin: 8px 0 0 0;
+  padding-left: 22px;
+}
+
+.tpl-simop .card li + li {
+  margin-top: 8px;
+}
+
+/* Member Card with Image Placeholder (Slide 2) */
+.tpl-simop .member-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.tpl-simop .member-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.tpl-simop .member-photo-placeholder {
+  height: 220px;
+  background: var(--surface-2);
+  border-bottom: 1px dashed var(--border-strong, var(--border));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-3);
+  text-align: center;
+  padding: 16px;
+}
+
+.tpl-simop .member-photo-placeholder svg {
+  width: 48px;
+  height: 48px;
+  opacity: 0.65;
+}
+
+.tpl-simop .member-photo-placeholder span {
+  font-family: var(--font-mono, monospace);
+  font-size: 19px;
+  color: var(--text-2);
+}
+
+.tpl-simop .member-body {
+  padding: 18px 20px;
+}
+
+.tpl-simop .member-body b {
+  display: block;
+  font-family: var(--font-display, 'General Sans', sans-serif);
+  font-size: 26.5px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-top: 10px;
+}
+
+.tpl-simop .member-body .nim {
+  font-family: var(--font-mono, monospace);
+  font-size: 20px;
+  color: var(--text-2);
+  margin-top: 4px;
+  display: block;
+}
+
+/* Generic Image Placeholder Frame (Slides 7 & 11) */
+.tpl-simop .img-placeholder-box {
+  background: var(--surface);
+  border: 1.5px dashed var(--border-strong, var(--border));
+  border-radius: 12px;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.tpl-simop .img-placeholder-box.compact {
+  min-height: 320px;
+}
+
+.tpl-simop .img-placeholder-box svg {
+  width: 52px;
+  height: 52px;
+  color: var(--text-3);
+}
+
+.tpl-simop .img-placeholder-box strong {
+  font-family: var(--font-display, 'General Sans', sans-serif);
+  font-size: 25px;
+  color: var(--text-1);
+}
+
+.tpl-simop .img-placeholder-box code {
+  font-family: var(--font-mono, monospace);
+  font-size: 18px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+/* Genesis Tables */
+.tpl-simop table.genesis-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 19px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tpl-simop table.genesis-table th {
+  text-align: left;
+  padding: 9px 12px;
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+}
+
+.tpl-simop table.genesis-table td {
+  padding: 7px 12px;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.38;
+}
+
+.tpl-simop table.genesis-table tr:last-child td {
+  border-bottom: none;
+}
+
+.tpl-simop table.genesis-table.dense th {
+  padding: 7px 10px;
+  font-size: 18px;
+}
+
+.tpl-simop table.genesis-table.dense td {
+  padding: 6px 10px;
+  font-size: 18px;
+}
+
+.tpl-simop table.genesis-table .chip {
+  font-size: 15.5px;
+  padding: 3px 11px;
+}
+
+/* Gantt Mini Table (Slide 4) */
+.tpl-simop .gantt-dot {
+  display: inline-block;
+  width: 100%;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+/* Stacked List (Genesis Lists: 1px dividers) */
+.tpl-simop .genesis-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tpl-simop .genesis-list-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tpl-simop .genesis-list-row:last-child {
+  border-bottom: none;
+}
+
+.tpl-simop .genesis-list-row b {
+  font-size: 21.5px;
+  color: var(--text-1);
+}
+
+.tpl-simop .genesis-list-row span {
+  font-size: 20px;
+  color: var(--text-2);
+  text-align: right;
+}
+
+/* Code Block (Genesis JetBrains Mono) */
+.tpl-simop .code-panel {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  font-family: var(--font-mono, monospace);
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--text-1);
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+/* Genesis Primary Button (Slide 14 Demo) */
+.tpl-simop .btn-genesis-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 32px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 25px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--accent);
+  transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.tpl-simop .btn-genesis-primary:hover {
+  background: var(--accent-2);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+
+.tpl-simop .demo-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 40px 44px;
+  max-width: 860px;
+}
+
+.tpl-simop .mt-xs { margin-top: 8px; }
+.tpl-simop .mt-s { margin-top: 12px; }
+.tpl-simop .mt-m { margin-top: 18px; }
+.tpl-simop .mt-l { margin-top: 24px; }

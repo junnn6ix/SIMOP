@@ -71,7 +71,7 @@ Berikut merupakan tabel pemetaan rute antarmuka pengguna, komponen pengendali, d
 | `/admin/jadwal` | [src/app/(app)/admin/jadwal/page.tsx:16-35](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/admin/jadwal/page.tsx#L16-L35) | `JadwalAdminTable.tsx`, `JadwalFormDialog.tsx`, `JadwalHeaderActions.tsx` | `ADMIN` | FR-07, FR-08 (Pengaturan Penugasan Jadwal Kedinasan) |
 | `/admin/verifikasi` | [src/app/(app)/admin/verifikasi/page.tsx:15-30](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/admin/verifikasi/page.tsx#L15-L30) | `VerifikasiQueue.tsx`, `VerifikasiCard.tsx`, `VerifikasiDialog.tsx` | `ADMIN` | FR-10 (Verifikasi Laporan Tugas Kedinasan) |
 | `/admin/inventaris` | [src/app/(app)/admin/inventaris/page.tsx:16-40](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/admin/inventaris/page.tsx#L16-L40) | `InventarisTabs.tsx`, `BarangTable.tsx`, `StokLogTable.tsx`, `TiketAdminTable.tsx` | `ADMIN` | FR-11, FR-12, FR-14, FR-15 (Pengelolaan Inventaris, Stok, dan Tiket) |
-| `/admin/pbg` | [src/app/(app)/admin/pbg/page.tsx:16-33](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/admin/pbg/page.tsx#L16-L33) | `PbgTable.tsx`, `PbgFormDialog.tsx`, `PbgHeaderActions.tsx` | `ADMIN` | FR-16, FR-17 (Pencatatan Retribusi PBG dan Monitoring SKRD) |
+| `/admin/pbg` | [src/app/(app)/admin/pbg/page.tsx:16-51](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/admin/pbg/page.tsx#L16-L51) | `PbgTabs.tsx`, `PbgTable.tsx`, `PbgFormDialog.tsx`, `PbgHeaderActions.tsx`, `WaBotSettingsPanel.tsx`, `NotifikasiLogTable.tsx` | `ADMIN` | FR-16, FR-17, FR-21, FR-22 (Retribusi PBG, Bot WA & Pengingat SKRD) |
 | `/pegawai/jadwal` | [src/app/(app)/pegawai/jadwal/page.tsx:15-30](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/pegawai/jadwal/page.tsx#L15-L30) | `JadwalPegawaiTimeline.tsx`, `UploadLaporanDialog.tsx` | `PEGAWAI`, `ADMIN` | FR-09 (Pelaporan Bukti Pelaksanaan Tugas Lapangan) |
 | `/pegawai/tiket` | [src/app/(app)/pegawai/tiket/page.tsx:17-37](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/pegawai/tiket/page.tsx#L17-L37) | `TiketPegawaiList.tsx`, `TiketFormDialog.tsx` | `PEGAWAI`, `ADMIN` | FR-13 (Pengajuan Tiket Layanan Barang dan Kerusakan) |
 | `/pegawai/profil` | [src/app/(app)/pegawai/profil/page.tsx:14-27](file:///c:/Users/DELL%203420/Documents/jun/KP-SIMOP/src/app/(app)/pegawai/profil/page.tsx#L14-L27) | `ProfilView.tsx` | `PEGAWAI`, `ADMIN` | FR-18 (Pembaruan Kata Sandi Mandiri Aparatur) |
@@ -843,7 +843,9 @@ Berikut merupakan placeholder layar monitoring retribusi PBG yang disajikan pada
 ```text
 +--------------------------------------------------------------------------------------------------+
 |  Monitoring Retribusi PBG                                                [ + Catat Tagihan PBG ] |
-|  Kelola ketetapan retribusi PBG, pantau pelunasan SKRD, dan kontrol jatuh tempo pembayaran.       |
+|  Kelola ketetapan retribusi PBG, pantau pelunasan SKRD, dan atur otomatisasi pengingat WhatsApp. |
+|--------------------------------------------------------------------------------------------------|
+|  [ Daftar Tagihan PBG ]   [ Pengaturan Bot WA (N) ]   [ Riwayat Pengiriman ]                     |
 |--------------------------------------------------------------------------------------------------|
 |  [ Cari pemohon / no SKRD / lokasi... ]   [ Filter Status: Jatuh Tempo <= 3 Hari V ]             |
 |--------------------------------------------------------------------------------------------------|
@@ -853,10 +855,10 @@ Berikut merupakan placeholder layar monitoring retribusi PBG yang disajikan pada
 |  SKRD-2026-0042 | H. Ahmad Dahlan   | 62857****1234  | Rp 12.500.000     | 01 Nov 2026 | [LUNAS] |
 +--------------------------------------------------------------------------------------------------+
 ```
-**Gambar 4.23** Layar Monitoring Ketetapan Retribusi PBG dan Status SKRD (`/admin/pbg`)
+**Gambar 4.23** Layar Monitoring Ketetapan Retribusi PBG, Pengaturan Bot WA, dan Riwayat Pengiriman (`/admin/pbg`)
 
 > [!NOTE]
-> **Catatan Status Fitur Notifikasi WhatsApp**: Sebagaimana tercatat pada `docs/DECISIONS.md:121-128`, fitur otomatisasi pengiriman pesan WhatsApp pengingat PBG berstatus `[DITANGGUHKAN SEMENTARA DI FASE 4]`. Antarmuka tabel PBG tidak memuat tombol "Kirim Notifikasi Otomatis" atau panel cron, dan penagihan dilakukan manual oleh petugas loket dinas.
+> **Integrasi Antarmuka Bot WhatsApp & Pengingat PBG (Fase 4b)**: Halaman `/admin/pbg` dikemas melalui komponen `PbgTabs.tsx` yang menyediakan tiga tab terpadu: (1) *Daftar Tagihan PBG* (`PbgTable.tsx`, termasuk aksi baris *"Kirim Pengingat WA"* dengan peringatan riwayat pengiriman sebelumnya), (2) *Pengaturan Bot WA* (`WaBotSettingsPanel.tsx` untuk sakelar `wa_bot_aktif`, indikator status token Fonnte, editor template dengan penyisipan placeholder, pratinjau pesan, dan tombol *"Kirim Sekarang"*), serta (3) *Riwayat Pengiriman* (`NotifikasiLogTable.tsx` untuk audit status `TERKIRIM`, `DRY_RUN`, `GAGAL`, dan `PENDING`).
 
 ---
 
@@ -1134,8 +1136,10 @@ Berikut merupakan matriks keterlacakan antarmuka pengguna yang disajikan pada Ta
 | **FR-18** | `ProfilView.tsx` | `isPending` | `onSubmit` | `changePasswordAction` |
 | **FR-19** | `CommandMenu.tsx` | `open`, `query`, `searchResults`, `isSearching` | `handleOpenChange`, `handleSelect` | `globalSearchAction` |
 | **FR-20** | `AdminDashboard.tsx`, `PegawaiDashboard.tsx` | Props `data` (Statistik Terhidrasi Server) | Client Rendering & Navigation Links | `getAdminDashboardStats`, `getPegawaiDashboardStats` |
+| **FR-21** | `PbgTabs.tsx`, `WaBotSettingsPanel.tsx` | `botAktif`, `template`, `isSaving` | `handleSaveSettings`, `handleInsertPlaceholder`, `handleResetTemplate` | `saveWaBotSettingsAction` |
+| **FR-22** | `WaBotSettingsPanel.tsx`, `PbgTable.tsx`, `NotifikasiLogTable.tsx` | `isSending`, `reminderTarget`, `isConfirmBulkOpen`, `statusFilter` | `handleTriggerBulkReminder`, `handleSendSingleReminder` | `triggerPbgReminderAction`, `GET /api/cron/pbg-reminder`, `getNotifikasiLogs` |
 
-Tabel 4.46 membuktikan bahwa seluruh 20 kebutuhan fungsional telah memiliki pemetaan komponen antarmuka yang konkrit dan dapat diverifikasi langsung pada basis kode perangkat lunak SIMOP DPMPTSP.
+Tabel 4.46 membuktikan bahwa seluruh 22 kebutuhan fungsional telah memiliki pemetaan komponen antarmuka yang konkrit dan dapat diverifikasi langsung pada basis kode perangkat lunak SIMOP DPMPTSP.
 
 ---
 
@@ -1190,10 +1194,11 @@ Berikut merupakan berkas-berkas sumber yang dibaca dan diperiksa secara langsung
 46. `src/modules/tiket/components/TiketPegawaiList.tsx` (baris 1–170)
 47. `src/modules/tiket/components/TiketFormDialog.tsx` (baris 1–298)
 48. `src/modules/tiket/components/TiketAdminTable.tsx` (baris 1–350)
-49. `src/modules/pbg/components/PbgTable.tsx` (baris 1–260)
+49. `src/modules/pbg/components/PbgTable.tsx` (baris 1–435)
 50. `src/modules/pbg/components/PbgFormDialog.tsx` (baris 1–263)
-51. `src/modules/profil/components/ProfilView.tsx` (baris 1–204)
-52. `src/modules/dashboard/components/AdminDashboard.tsx` (baris 1–188)
-53. `src/modules/dashboard/components/PegawaiDashboard.tsx` (baris 1–180)
-54. `src/config/navigation.ts` (baris 1–185)
+51. `src/modules/pbg/components/PbgTabs.tsx`, `WaBotSettingsPanel.tsx`, `NotifikasiLogTable.tsx`
+52. `src/modules/profil/components/ProfilView.tsx` (baris 1–204)
+53. `src/modules/dashboard/components/AdminDashboard.tsx` (baris 1–188)
+54. `src/modules/dashboard/components/PegawaiDashboard.tsx` (baris 1–180)
+55. `src/config/navigation.ts` (baris 1–185)
 

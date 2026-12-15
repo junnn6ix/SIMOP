@@ -41,7 +41,8 @@ export interface ReminderSummary {
 
 /**
  * Mengambil target tagihan PBG untuk pengingat H-3 dalam rentang hari ini s.d. +3 hari WIB.
- * Khusus pemicu CRON: mengecualikan tagihan yang sudah memiliki notifikasi_log pada snapshot tanggal yang sama.
+ * Khusus pemicu CRON: mengecualikan tagihan yang sudah TERKIRIM atau PENDING baru (< 10 menit).
+ * Log berstatus DRY_RUN dan GAGAL tidak memblokir antrean pengingat berikutnya.
  */
 export async function getReminderTargets(
   options: {
@@ -102,7 +103,7 @@ export async function getReminderTargets(
               AND nl.jenis = 'PBG_JATUH_TEMPO_H_MIN_3'
               AND nl.jatuh_tempo_snapshot = (${pbg.jatuhTempo}::text || 'T00:00:00+07:00')::timestamptz
               AND (
-                nl.status IN ('TERKIRIM', 'DRY_RUN')
+                nl.status = 'TERKIRIM'
                 OR (nl.status = 'PENDING' AND nl.created_at >= NOW() - INTERVAL '10 minutes')
               )
           )`
@@ -234,29 +235,32 @@ export async function runPbgReminder(
         .returning({ id: notifikasiLog.id });
 
       if (!inserted) {
-        // Terjadi konflik unik. Cek dan klaim ulang secara atomik jika baris berstatus PENDING menggantung (> 10 menit)
+        // Terjadi konflik unik pada (pbg_id, jenis, jatuh_tempo_snapshot).
+        // Klaim ulang secara atomik jika baris berstatus DRY_RUN, GAGAL, atau PENDING menggantung (> 10 menit).
         const [reclaimed] = await customDb
           .update(notifikasiLog)
           .set({
             status: 'PENDING',
-            createdAt: new Date(),
+            createdAt: sql`NOW()`,
             pesan,
             waTujuan: maskedWa,
-            respons: 'Mengklaim ulang baris PENDING menggantung (>10 menit)',
+            respons: 'Mengklaim ulang baris notifikasi (DRY_RUN/GAGAL/PENDING)',
           })
           .where(
             and(
               eq(notifikasiLog.pbgId, item.id),
               eq(notifikasiLog.jenis, jenis),
               eq(notifikasiLog.jatuhTempoSnapshot, jatuhTempoSnapshot),
-              eq(notifikasiLog.status, 'PENDING'),
-              sql`${notifikasiLog.createdAt} < NOW() - INTERVAL '10 minutes'`
+              sql`(
+                ${notifikasiLog.status} IN ('DRY_RUN', 'GAGAL')
+                OR (${notifikasiLog.status} = 'PENDING' AND ${notifikasiLog.createdAt} < NOW() - INTERVAL '10 minutes')
+              )`
             )
           )
           .returning({ id: notifikasiLog.id });
 
         if (!reclaimed) {
-          // Baris sudah terkirim, dry-run, atau sedang dikerjakan proses lain (< 10 menit)
+          // Baris sudah berstatus TERKIRIM atau sedang diproses oleh proses lain (PENDING < 10 menit)
           summary.dilewati++;
           continue;
         }
