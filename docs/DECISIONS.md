@@ -326,4 +326,54 @@ Berdasarkan verifikasi terhadap dokumentasi resmi Fonnte (`https://api.fonnte.co
     1. *Antrean Verifikasi Laporan*: Menampilkan hingga 5 laporan tugas dinas yang berstatus `MENUNGGU_VERIFIKASI` (judul tugas, nama pegawai, tanggal WIB, dan jenis lokasi) serta tombol "Lihat Semua ->" ke `/admin/verifikasi`.
     2. *Stok ATK Menipis*: Menampilkan daftar barang ATK/sarana dengan stok $\le$ batas minimum serta tombol "Lihat Semua ->" ke `/admin/inventaris`.
 
+---
+
+## 13. Kebijakan Pengingat PBG: Status DRY_RUN & GAGAL Tidak Memblokir (Fase 4b)
+- **Konteks Masalah**:
+  Sebelumnya, query pemilihan target cron pengingat PBG (`getReminderTargets`) mengecualikan tagihan jika telah memiliki baris `notifikasi_log` dengan status `TERKIRIM` atau `DRY_RUN`. Akibatnya, tagihan yang diproses saat bot WhatsApp masih berada dalam mode dry-run (misal sebelum `FONNTE_TOKEN` dikonfigurasi atau saat bot dimatikan) dianggap "sudah selesai", sehingga ketika bot diaktifkan secara nyata, tagihan tersebut terlewat dan tidak pernah dikirimkan ke pemohon.
+- **Aturan Baru**:
+  1. *Filter Target (`NOT EXISTS`)*: Baris yang MEMBLOKIR antrean pengingat otomatis hanyalah yang berstatus `TERKIRIM`, atau `PENDING` yang masih baru (< 10 menit). Baris berstatus `DRY_RUN` dan `GAGAL` tidak memblokir antrean. Baris `PENDING` yang menggantung (> 10 menit) tetap diizinkan untuk diklaim ulang.
+  2. *Klaim Ulang Atomik*: Karena batasan unik komposit `UNIQUE (pbg_id, jenis, jatuh_tempo_snapshot)` tetap berlaku di database, baris `DRY_RUN` atau `GAGAL` lama akan memicu benturan saat `INSERT`. Benturan ini ditangani secara atomik via:
+     ```sql
+     UPDATE notifikasi_log
+     SET status = 'PENDING', created_at = NOW(), pesan = $pesan, wa_tujuan = $maskedWa, respons = $respons
+     WHERE pbg_id = $pbgId
+       AND jenis = $jenis
+       AND jatuh_tempo_snapshot = $snapshot
+       AND (
+         status IN ('DRY_RUN', 'GAGAL')
+         OR (status = 'PENDING' AND created_at < NOW() - INTERVAL '10 minutes')
+       )
+     RETURNING id;
+     ```
+     Hanya satu proses eksekusi yang berhasil mengklaim baris tersebut (mengembalikan `id`), lalu melanjutkan proses pengiriman dan memperbarui status akhir (`TERKIRIM`, `DRY_RUN`, atau `GAGAL`). Jika proses lain mencoba mengklaim pada waktu yang sama, query UPDATE menghasilkan 0 baris dan proses tersebut menandai item sebagai `dilewati` tanpa dobel kirim.
+  3. *Konsistensi Mode Dry-Run Berulang*: Dalam mode dry-run harian, cron tidak menumpuk baris baru dan tidak membuat ringkasan membengkak; satu baris per kombinasi tetap dipertahankan dan diperbarui stempel waktunya.
+  4. *Pengiriman Manual Tetap*: Kebijakan pengiriman manual tidak berubah (jenis `MANUAL` dengan pembatasan maksimal 1 pesan per PBG per jam).
+
+---
+
+## 14. Pemetaan Kolom Skema Tabel `jadwal` & Snapshot Migrasi Drizzle
+- **Pemetaan Kolom Tabel `jadwal` Terhadap Spesifikasi Awal**:
+  Implementasi fisik basis data pada `src/db/schema/domain.ts` menggunakan nama kolom kanonikal yang disesuaikan dengan konvensi sistem SIMOP:
+  - `judul` (`text` NOT NULL): Menyimpan nama/judul kegiatan tugas kedinasan aparatur. Memetakan spesifikasi awal `jenis_tugas`.
+  - `alamat_lokasi` (`text` NULL): Menyimpan detail alamat atau lokasi tugas lapangan/kecamatan/kantor. Memetakan spesifikasi awal `lokasi`.
+  - `pegawai_id` (`text` NOT NULL, FK `users.id`): Menyimpan identitas aparatur pelaksana penugasan. Memetakan spesifikasi awal `user_id`.
+  - `tanggal` (`date` NOT NULL): Menggunakan tipe data SQL `date` murni (YYYY-MM-DD), bukan timestamp. Hal ini menjamin integritas penanggalan tugas harian bebas dari pergeseran zona waktu (timezone offset UTC vs WIB).
+  - Kolom pendukung operasional tambahan: `lokasi_tipe` (`lokasi_tipe` enum: `LOKET`, `KECAMATAN`, `KANTOR`, `LAINNYA`), `catatan_verifikator` (`text`), `bukti_key` (`text`), `pdf_key` (`text`), `diverifikasi_oleh_id` (`text` FK `users.id`), `diverifikasi_pada` (`timestamptz`).
+- **Ketetapan Snapshot Migrasi 0004**:
+  Seluruh entitas tabel utama (`users`, `sessions`, `jadwal`, `barang`, `tiket`, `stok_log`, `pbg`, `notifikasi_log`) menggunakan kolom primary key `id` bertipe `text` (UUID v4 yang digenerate di level aplikasi melalui `crypto.randomUUID()`), bukan tipe native `uuid` PostgreSQL. Snapshot skema Drizzle pada `drizzle/0004_canonical_jadwal_tanggal.sql` (beserta riwayat migrasi `0000` s.d. `0004`) telah diterapkan di database produksi dan staging, sehingga **tidak boleh diedit atau diregenerate ulang** demi menjaga stabilitas dan integritas riwayat skema.
+
+---
+
+## 15. Catatan Utang Teknis (Technical Debt)
+- **Komponen Tabel Berukuran Besar (> 200 Baris)**:
+  Sesuai aturan arsitektur pada Bagian 1, komponen dengan panjang > 200 baris idealnya dipecah menjadi sub-komponen terfokus. Komponen berikut tercatat sebagai utang teknis untuk refaktorisasi modular di masa mendatang:
+  1. `src/modules/tiket/components/TiketAdminTable.tsx` (~480 baris)
+  2. `src/modules/pbg/components/PbgTable.tsx` (~350 baris)
+  3. `src/modules/jadwal/components/JadwalAdminTable.tsx` (~280 baris)
+  4. `src/modules/inventaris/components/BarangTable.tsx` (~240 baris)
+  5. `src/modules/pegawai/components/PegawaiTable.tsx` (~215 baris)
+- **Isu Ukuran Font Dashboard (Parked)**:
+  Penyesuaian mikro pada hierarki ukuran font tertentu di dashboard (khususnya perbandingan font metrik kartu dan teks pendukung) diparkir sementara (*parked*), mengingat konfigurasi saat ini telah memenuhi rasio kontras ketat WCAG AAA/AA dan fokus dialihkan pada stabilitas logika operasional inti.
+
 

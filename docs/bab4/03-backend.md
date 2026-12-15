@@ -102,11 +102,11 @@ Daftar seluruh variabel lingkungan yang terkonfigurasi dan dibaca oleh kode sumb
 | `R2_SECRET_ACCESS_KEY` | `string` | Opsional | `""` | Kunci akses rahasia (*Secret Access Key*) Cloudflare R2 | `src/lib/env.ts:11`, `src/lib/storage.ts:22` |
 | `R2_BUCKET_NAME` | `string` | Opsional | `simop-bucket` | Nama wadah (*bucket*) penyimpanan objek privat Cloudflare R2 | `src/lib/env.ts:12`, `src/lib/storage.ts:95` |
 | `R2_PUBLIC_DOMAIN` | `string` | Opsional | `""` | Domain publik R2 (disediakan untuk ekspansi masa depan) | `src/lib/env.ts:13` |
-| `FONNTE_TOKEN` | `string` | Opsional | `""` | Token otorisasi gateway WhatsApp Fonnte `[DITANGGUHKAN SEMENTARA DI FASE 4]` | `src/lib/env.ts:14`, `docs/DECISIONS.md:125` |
-| `CRON_SECRET` | `string` | Opsional | `""` | Token rahasia otorisasi pemanggilan cron reminder `[DITANGGUHKAN SEMENTARA DI FASE 4]` | `src/lib/env.ts:15`, `docs/DECISIONS.md:125` |
+| `FONNTE_TOKEN` | `string` | Opsional | `""` | Token otorisasi gateway WhatsApp Fonnte (jika kosong atau bot nonaktif, otomatis fallback ke mode `DRY_RUN`) | `src/lib/env.ts:14`, `src/lib/wa.ts` |
+| `CRON_SECRET` | `string` | Wajib di `production` | `""` | Token rahasia otorisasi pemanggilan cron reminder `GET /api/cron/pbg-reminder` | `src/lib/env.ts:15-26`, `src/app/api/cron/pbg-reminder/route.ts` |
 | `NODE_ENV` | `enum` | Opsional | `development` | Status lingkungan *runtime* aplikasi (`development`, `test`, `production`) | `src/lib/env.ts:16` |
 
-Tabel 4.47 di atas menegaskan pembatasan konfigurasi yang ketat. Kunci `DATABASE_URL` dan `BETTER_AUTH_SECRET` berstatus wajib mutlak. Tanpa kedua variabel tersebut, server menolak berjalan pada lingkungan produksi. Variabel pendukung Cloudflare R2 (`R2_*`) berstatus opsional terkelola; apabila variabel tersebut belum dikonfigurasi (misalnya saat pengujian unit di lingkungan lokal), modul `src/lib/storage.ts:127-135` secara otomatis beralih ke penanganan *mocking* yang aman tanpa menghentikan proses kompilasi. Variabel `FONNTE_TOKEN` dan `CRON_SECRET` tercatat di skema variabel lingkungan namun terbukti secara faktual tidak aktif digunakan dalam alur operasional saat ini (`[DITANGGUHKAN SEMENTARA DI FASE 4]`).
+Tabel 4.47 di atas menegaskan pembatasan konfigurasi yang ketat. Kunci `DATABASE_URL` dan `BETTER_AUTH_SECRET` berstatus wajib mutlak, sementara `CRON_SECRET` diwajibkan pada lingkungan `production` melalui aturan `superRefine` pada `src/lib/env.ts`. Variabel pendukung Cloudflare R2 (`R2_*`) dan `FONNTE_TOKEN` berstatus opsional terkelola; apabila belum dikonfigurasi, modul `src/lib/storage.ts` dan `src/lib/wa.ts` (`ConsoleWaSender`) otomatis beralih ke mode simulasi/dry-run yang aman.
 
 Berikut merupakan implementasi pembacaan dan validasi variabel lingkungan terpusat yang disajikan pada Cuplikan Kode 4.14.
 
@@ -382,7 +382,7 @@ Inventarisasi relasi antartabel, kunci asing (*foreign key*), serta aturan integ
 | `stok_log` | `barang_id` | `barang.id` | `CASCADE` | Menautkan catatan mutasi stok dengan barang inventaris terkait | `src/db/schema/domain.ts:101` |
 | `stok_log` | `tiket_id` | `tiket.id` | `SET NULL` | Menautkan mutasi pengeluaran barang dengan nomor tiket layanan pemicu mutasi | `src/db/schema/domain.ts:108` |
 | `stok_log` | `user_id` | `users.id` | `CASCADE` | Menautkan pencatat mutasi persediaan dengan akun aparatur administrator | `src/db/schema/domain.ts:112` |
-| `notifikasi_log` | `pbg_id` | `pbg.id` | `CASCADE` | Menautkan log pengiriman notifikasi dengan tagihan SKRD PBG `[SKEMA SAJA / TIDAK TERHUBUNG]` | `src/db/schema/domain.ts:140` |
+| `notifikasi_log` | `pbg_id` | `pbg.id` | `CASCADE` | Menautkan log pengiriman notifikasi WhatsApp otomatis/manual dengan tagihan SKRD PBG | `src/db/schema/domain.ts:140` |
 
 Tabel 4.48 di atas membuktikan penerapan aturan integritas referensial yang sangat ketat:
 1. Aturan `RESTRICT` pada kolom `tiket.barang_id`: Menjamin bahwa entitas barang pada tabel `barang` tidak dapat dihapus secara fisik dari basis data selama masih terdapat tiket yang merujuk padanya. Aturan ini melandasi kebijakan *soft-archive* (`diarsipkan_pada`) yang diimplementasikan pada modul inventaris.
@@ -864,8 +864,10 @@ Kelompok kebutuhan ini mengatur pencatatan kewajiban Surat Ketetapan Retribusi D
 - **Alur Pelunasan dan Pembatalan Status SKRD**:
   - Pada Server Action `markPbgLunasAction`, sistem memastikan status terkini tagihan belum berstatus `LUNAS`. Kolom `status` diubah menjadi `'LUNAS'`, dan stempel waktu pelunasan dicatat secara presisi pada kolom `dibayarPada = new Date()`.
   - Pada Server Action `unmarkPbgLunasAction`, sistem memfasilitasi pembatalan status pelunasan jika terjadi kekeliruan pencatatan perbankan. Status dikembalikan menjadi `'BELUM_BAYAR'` dan kolom `dibayarPada` direset menjadi `null`.
-- **Status Otomatisasi Pengingat Jatuh Tempo**:
-  Berdasarkan audit terhadap repositori dan dokumen keputusan `docs/DECISIONS.md:121-128`, fitur pengiriman pesan WhatsApp otomatis dan rute cron `/api/cron/pbg-reminder` saat ini berstatus `[DITANGGUHKAN SEMENTARA DI FASE 4]`. Penagihan tagihan yang mendekati jatuh tempo ($\le 3$ hari) dilakukan secara mandiri oleh petugas loket dinas melalui tautan langsung *WhatsApp Web* (`wa.me`) pada antarmuka tabel.
+- **Otomatisasi Pengingat Jatuh Tempo & Bot WhatsApp (Fase 4b)**:
+  - **Lapisan Pengirim (`src/lib/wa.ts`)**: Menyediakan antarmuka `WaSender` dengan implementasi `FonnteWaSender` (`POST https://api.fonnte.com/send`, timeout 10 detik, header `Authorization: <FONNTE_TOKEN>`) serta `ConsoleWaSender` (*dry-run* otomatis bila token kosong atau `wa_bot_aktif = 'false'`). Seluruh nomor kontak pada log disensor (`maskWaNumber`).
+  - **Orkestrasi Idempoten (`src/modules/pbg/lib/reminder.ts`)**: Fungsi `runPbgReminder({ trigger: 'CRON' | 'MANUAL' })` menyeleksi tagihan `BELUM_BAYAR` dalam rentang H s.d. H+3 WIB, menyisipkan baris `notifikasi_log` berstatus awal `'PENDING'` dengan `ON CONFLICT DO NOTHING` pada `unique_pbg_notifikasi` (serta klaim ulang atomik bila status `PENDING` menggantung $> 10$ menit), lalu memperbarui status menjadi `'TERKIRIM'`, `'DRY_RUN'`, atau `'GAGAL'`.
+  - **Cron Serverless & Pemicu Manual**: Endpoint `GET /api/cron/pbg-reminder` dijadwalkan harian pukul `02.00 UTC` (`09.00 WIB`) via `vercel.json` dan diproteksi `CRON_SECRET` (`crypto.timingSafeEqual`). Pengiriman manual (`triggerPbgReminderAction`) dibatasi maksimal 1 pesan per jam per tagihan PBG, dan pengaturan bot dikelola via `saveWaBotSettingsAction`.
 
 ---
 
@@ -994,9 +996,9 @@ Daftar seluruh HTTP Route Handlers yang terpasang pada sistem disajikan pada Tab
 | `ALL` | `/api/auth/[...all]` | Terbuka / Internal | Publik / Terautentikasi | Sesuai protokol pustaka Better Auth | `200 OK` (JSON token/sesi) | `400 / 401 / 429` (Kredensial salah / rate limit) | FR-01, FR-02 | `src/app/api/auth/[...all]/route.ts:4` |
 | `POST` | `/api/uploads/sign` | `requireRole` (cek DB aktif) | `PEGAWAI`, `ADMIN` | JSON: `{ jadwalId, slot, contentType, fileSize }` | `200 OK` (JSON: `{ presignedUrl, objectKey }`) | `400` (JSON/skema salah), `403` (Bukan pemilik), `404` (Jadwal nihil) | FR-08 | `src/app/api/uploads/sign/route.ts:19` |
 | `GET` | `/api/uploads/preview` | `requireAuth` (cek DB aktif) | `PEGAWAI`, `ADMIN` | Query URL: `?key=jadwal/...` | `200 OK` (JSON: `{ previewUrl }`) | `400` (Key salah format), `403` (Bukan haknya), `404` (Jadwal nihil) | FR-08, FR-10 | `src/app/api/uploads/preview/route.ts:8` |
-| `GET` | `/api/cron/pbg-reminder` | `CRON_SECRET` Header | Sistem / Cron | `[DITANGGUHKAN SEMENTARA DI FASE 4]` | `[TIDAK DIBUAT DI KODE]` | `[TIDAK DIBUAT DI KODE]` | FR-18 | `docs/DECISIONS.md:121-128` |
+| `GET` | `/api/cron/pbg-reminder` | `Authorization: Bearer CRON_SECRET` (`timingSafeEqual`) | Sistem / Cron (`dynamic = 'force-dynamic'`) | Header `Authorization` | `200 OK` (JSON: `{ ok, message, summary, timestamp }`) | `401` (Secret invalid/kosong), `500` (Galat sistem) | FR-22 | `src/app/api/cron/pbg-reminder/route.ts:31-67` |
 
-Tabel 4.50 di atas merangkum seluruh antarmuka HTTP REST. Endpoint `/api/uploads/sign` dan `/api/uploads/preview` bertindak sebagai gerbang terisolasi untuk mengamankan pertukaran berkas dengan Cloudflare R2, sedangkan endpoint cron reminder tercatat secara transparan tidak diimplementasikan pada basis kode saat ini (`[DITANGGUHKAN SEMENTARA DI FASE 4]`).
+Tabel 4.50 di atas merangkum seluruh antarmuka HTTP REST. Endpoint `/api/uploads/sign` dan `/api/uploads/preview` bertindak sebagai gerbang terisolasi untuk mengamankan pertukaran berkas dengan Cloudflare R2, sedangkan endpoint `GET /api/cron/pbg-reminder` menjalankan pengiriman otomatis pengingat jatuh tempo PBG dengan otorisasi token `CRON_SECRET` tanpa sesi login.
 
 Daftar seluruh Server Actions yang mengendalikan mutasi data transaksi sistem disajikan pada Tabel 4.51 berikut.
 
@@ -1024,11 +1026,13 @@ Daftar seluruh Server Actions yang mengendalikan mutasi data transaksi sistem di
 | `markPbgLunasAction` | PBG | `ADMIN` | Parameter `id` (string) | `UPDATE pbg SET status='LUNAS', dibayar_pada=NOW()` | `revalidatePath('/admin/pbg', '/dashboard')` | FR-19 | `src/modules/pbg/actions.ts:102` |
 | `unmarkPbgLunasAction` | PBG | `ADMIN` | Parameter `id` (string) | `UPDATE pbg SET status='BELUM_BAYAR', dibayar_pada=NULL` | `revalidatePath('/admin/pbg', '/dashboard')` | FR-19 | `src/modules/pbg/actions.ts:148` |
 | `deletePbgAction` | PBG | `ADMIN` | Parameter `id` (string) | `DELETE FROM pbg WHERE id = ?` | `revalidatePath('/admin/pbg', '/dashboard')` | FR-18 | `src/modules/pbg/actions.ts:186` |
-| `getPbgFullContactAction` | PBG | `ADMIN` | Parameter `id` (string) | Mengambil rekaman data PBG dengan nomor WhatsApp utuh tanpa sensor | Tidak ada mutasi data | FR-18 | `src/modules/pbg/actions.ts:214` |
-| `changePasswordAction` | Profil | `PEGAWAI`, `ADMIN` | `changePasswordSchema` | Eksekusi `auth.api.changePassword` Better Auth $\to$ cabut sesi lain | Sesi lain terputus | FR-02 | `src/modules/profil/actions.ts:8` |
-| `globalSearchAction` | Pencarian | `PEGAWAI`, `ADMIN` | Parameter `query` (string) | Kueri pencarian teks multi-tabel dengan isolasi peran (maks 8 hasil) | Tidak ada mutasi data | FR-20 | `src/modules/search/actions.ts:26` |
+| `getPbgFullContactAction` | PBG | `ADMIN` | Parameter `id` (string) | Mengambil rekaman data PBG dengan nomor WhatsApp utuh tanpa sensor | Tidak ada mutasi data | FR-16 | `src/modules/pbg/actions.ts:220` |
+| `saveWaBotSettingsAction` | PBG | `ADMIN` | `waBotSettingsSchema` | Menyimpan `wa_bot_aktif` dan `wa_template_reminder` ke `pengaturan` | `revalidatePath('/admin/pbg')` | FR-21 | `src/modules/pbg/actions.ts:255` |
+| `triggerPbgReminderAction` | PBG | `ADMIN` | `triggerReminderSchema` | Memicu `runPbgReminder({ trigger: 'MANUAL' })` + catat `notifikasi_log` | `revalidatePath('/admin/pbg')` | FR-22 | `src/modules/pbg/actions.ts:272` |
+| `changePasswordAction` | Profil | `PEGAWAI`, `ADMIN` | `changePasswordSchema` | Eksekusi `auth.api.changePassword` Better Auth $\to$ cabut sesi lain | Sesi lain terputus | FR-18 | `src/modules/profil/actions.ts:8` |
+| `globalSearchAction` | Pencarian | `PEGAWAI`, `ADMIN` | Parameter `query` (string) | Kueri pencarian teks multi-tabel dengan isolasi peran (maks 8 hasil) | Tidak ada mutasi data | FR-19 | `src/modules/search/actions.ts:26` |
 
-Tabel 4.51 di atas merangkum 24 fungsi *Server Actions* yang menyokong seluruh operasional sistem. Pola arsitektur ini membuktikan bahwa seluruh mutasi data terlindungi di sisi server, divalidasi oleh skema tipe data Zod yang kuat, dan menyegarkan tampilan antarmuka secara instan melalui pemanggilan `revalidatePath`.
+Tabel 4.51 di atas merangkum 26 fungsi *Server Actions* yang menyokong seluruh operasional sistem. Pola arsitektur ini membuktikan bahwa seluruh mutasi data terlindungi di sisi server, divalidasi oleh skema tipe data Zod yang kuat, dan menyegarkan tampilan antarmuka secara instan melalui pemanggilan `revalidatePath`.
 
 ---
 
@@ -1060,9 +1064,11 @@ Matriks keterlacakan *end-to-end* SIMOP DPMPTSP disajikan pada Tabel 4.52 beriku
 | **FR-17** | Pemrosesan dan Persetujuan Tiket (*ACC*) | `/admin/inventaris?tab=tiket` | `accTiketAction`, `updateTiketStatusAction` | `db.transaction(claim tiket, potong stok, stokLog)` | `tiket`, `barang`, `stok_log` | Terlacak Penuh |
 | **FR-18** | Manajemen Ketetapan Retribusi PBG | `/admin/pbg` | `createPbgAction`, `updatePbgAction`, `deletePbgAction` | `db.insert(pbg)`, `db.update(pbg)`, `db.delete(pbg)` | `pbg` | Terlacak Penuh |
 | **FR-19** | Monitoring Pelunasan SKRD PBG | `/admin/pbg` | `markPbgLunasAction`, `unmarkPbgLunasAction` | `db.update(pbg)` | `pbg` | Terlacak Penuh |
-| **FR-20** | Pencarian Cepat Global (*CommandMenu*) | Global (Pintasan Cmd+K) | `globalSearchAction` | `db.select(...)` dengan filter peran RBAC ketat | `users`, `barang`, `pbg`, `jadwal` | Terlacak Penuh |
+| **FR-20** | Visualisasi Kinerja Dashboard Terpadu | `/dashboard` | Server Component Query | `getAdminDashboardStats`, `getPegawaiDashboardStats` | `users`, `jadwal`, `barang`, `tiket`, `pbg` | Terlacak Penuh |
+| **FR-21** | Pengaturan Bot WhatsApp & Template PBG | `/admin/pbg?tab=pengaturan` | `saveWaBotSettingsAction` | `setPengaturan` (upsert tabel `pengaturan`) | `pengaturan` | Terlacak Penuh |
+| **FR-22** | Pengingat Retribusi PBG (Cron & Manual) | `/admin/pbg`, Vercel Cron | `GET /api/cron/pbg-reminder`, `triggerPbgReminderAction` | `runPbgReminder`, `FonnteWaSender` / `ConsoleWaSender` | `pbg`, `notifikasi_log`, `pengaturan` | Terlacak Penuh |
 
-Tabel 4.52 di atas menegaskan bahwa ke-20 Kebutuhan Fungsional (FR-01 s.d. FR-20) yang ditetapkan pada Subbab Analisis Sistem terbukti berstatus **Terlacak Penuh** (*Fully Traced*). Setiap kebutuhan memiliki perwujudan konkret pada lapisan antarmuka pengguna, jalur komunikasi sisi server, pengendali transaksi, serta tabel penyimpanan data relasional.
+Tabel 4.52 di atas menegaskan bahwa ke-22 Kebutuhan Fungsional (FR-01 s.d. FR-22) yang ditetapkan pada Subbab Analisis Sistem terbukti berstatus **Terlacak Penuh** (*Fully Traced*). Setiap kebutuhan memiliki perwujudan konkret pada lapisan antarmuka pengguna, jalur komunikasi sisi server, pengendali transaksi, serta tabel penyimpanan data relasional.
 
 ---
 
@@ -1094,10 +1100,13 @@ Seluruh pemaparan teknis pada Subbab 4.6 disusun berdasarkan pemeriksaan mendala
 23. `src/modules/tiket/actions.ts` (baris 1–217): Logika Server Actions pengajuan tiket dan transaksi persetujuan atomik (*anti double-ACC*).
 24. `src/modules/tiket/lib/transitions.ts` (baris 1–72): Aturan mesin status transisi tiket layanan.
 25. `src/modules/tiket/schema.ts` (baris 1–22): Skema validasi Zod pengajuan tiket dan pembaruan status tiket.
-26. `src/modules/pbg/actions.ts` (baris 1–240): Logika Server Actions manajemen ketetapan retribusi PBG dan pembaruan status SKRD.
+26. `src/modules/pbg/actions.ts` (baris 1–307): Logika Server Actions manajemen ketetapan retribusi PBG, pelunasan SKRD, pengaturan bot WA, dan pemicu manual.
 27. `src/modules/pbg/schema.ts` (baris 1–68): Skema validasi Zod tagihan PBG dan fungsi normalisasi nomor WhatsApp.
-28. `src/modules/profil/actions.ts` (baris 1–40): Logika Server Actions pembaruan kata sandi mandiri via Better Auth API.
-29. `src/modules/profil/schema.ts` (baris 1–19): Skema validasi Zod pergantian kata sandi mandiri aparatur.
-30. `src/modules/search/actions.ts` (baris 1–192): Logika Server Actions penelusuran data terpadu dengan penegakan isolasi data berbasis peran.
-31. `docs/DECISIONS.md` (baris 110–140): Catatan keputusan teknis terkait kebijakan arsip barang, penangguhan bot WhatsApp Fase 4, dan transaksi atomik tiket ACC.
+28. `src/modules/pbg/lib/pengaturan.ts`, `template.ts`, `reminder.ts`: Helper pengaturan key-value, perender template, dan orkestrasi idempoten pengingat PBG.
+29. `src/lib/wa.ts` (baris 1–159): Abstraksi `WaSender`, `FonnteWaSender`, dan `ConsoleWaSender` (*dry-run*).
+30. `src/app/api/cron/pbg-reminder/route.ts` (baris 1–68): Route Handler cron harian terproteksi `CRON_SECRET`.
+31. `src/modules/profil/actions.ts` (baris 1–40): Logika Server Actions pembaruan kata sandi mandiri via Better Auth API.
+32. `src/modules/profil/schema.ts` (baris 1–19): Skema validasi Zod pergantian kata sandi mandiri aparatur.
+33. `src/modules/search/actions.ts` (baris 1–192): Logika Server Actions penelusuran data terpadu dengan penegakan isolasi data berbasis peran.
+34. `docs/DECISIONS.md` (baris 110–170): Catatan keputusan teknis terkait kebijakan arsip barang, implementasi bot WhatsApp Fase 4b, dan transaksi atomik tiket ACC.
 

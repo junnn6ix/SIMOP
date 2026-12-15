@@ -39,6 +39,8 @@ Dokumen ini memuat rekapitulasi seluruh penomoran tabel, gambar, dan cuplikan ko
 | **Tabel 4.29** | Stimulus-Respon UC-10 (Pembaruan Kata Sandi Mandiri Aparatur) | `docs/bab4/01-analisis-sistem.md` |
 | **Tabel 4.30** | Spesifikasi Use Case UC-11 (Pencarian Cepat Global Lintas Modul) | `docs/bab4/01-analisis-sistem.md` |
 | **Tabel 4.31** | Stimulus-Respon UC-11 (Pencarian Cepat Global Lintas Modul) | `docs/bab4/01-analisis-sistem.md` |
+| **Tabel 4.31A** | Rekapitulasi Spesifikasi 22 Use Case Sistem SIMOP DPMPTSP | `docs/bab4/01-analisis-sistem.md` |
+| **Tabel 4.31B** | Stimulus-Respon UC-21 & UC-22 (Bot WhatsApp & Cron Pengingat PBG) | `docs/bab4/01-analisis-sistem.md` |
 | **Tabel 4.32** | Kamus Data Tabel `users` | `docs/bab4/01-analisis-sistem.md` |
 | **Tabel 4.33** | Kamus Data Tabel `sessions` | `docs/bab4/01-analisis-sistem.md` |
 | **Tabel 4.34** | Kamus Data Tabel `accounts` | `docs/bab4/01-analisis-sistem.md` |
@@ -89,7 +91,7 @@ Dokumen ini memuat rekapitulasi seluruh penomoran tabel, gambar, dan cuplikan ko
 | **Gambar 4.20** | Dialog Penyesuaian Kuantitas Stok Fisik | `docs/bab4/02-frontend.md` | - |
 | **Gambar 4.21** | Layar Pengajuan dan Riwayat Tiket Pegawai (`/pegawai/tiket`) | `docs/bab4/02-frontend.md` | - |
 | **Gambar 4.22** | Tabel Pengendalian dan Persetujuan Tiket oleh Administrator (`/admin/inventaris?tab=tiket`) | `docs/bab4/02-frontend.md` | - |
-| **Gambar 4.23** | Layar Monitoring Ketetapan Retribusi PBG dan Status SKRD (`/admin/pbg`) | `docs/bab4/02-frontend.md` | - |
+| **Gambar 4.23** | Layar Monitoring Ketetapan Retribusi PBG, Pengaturan Bot WA, dan Riwayat Pengiriman (`/admin/pbg`) | `docs/bab4/02-frontend.md` | - |
 | **Gambar 4.24** | Layar Profil Aparatur dan Pembaruan Kata Sandi Mandiri (`/pegawai/profil`) | `docs/bab4/02-frontend.md` | - |
 | **Gambar 4.25** | Dialog Palet Perintah Pencarian Cepat Global (Cmd+K) | `docs/bab4/02-frontend.md` | - |
 | **Gambar 4.26** | Layar Dashboard Administrator dengan Donut Chart Distribusi Tugas (`/dashboard`) | `docs/bab4/02-frontend.md` | - |
@@ -113,7 +115,7 @@ Dokumen ini memuat rekapitulasi seluruh penomoran tabel, gambar, dan cuplikan ko
 | **Cuplikan Kode 4.9** | Penanganan Formulir Pengajuan Tiket Layanan Barang/Aset | `docs/bab4/02-frontend.md` | `src/modules/tiket/components/TiketFormDialog.tsx:50-98` |
 | **Cuplikan Kode 4.10** | Penanganan Entri Ketetapan Retribusi PBG Baru | `docs/bab4/02-frontend.md` | `src/modules/pbg/components/PbgFormDialog.tsx:58-104` |
 | **Cuplikan Kode 4.11** | Penanganan Pembaruan Kata Sandi Mandiri Aparatur | `docs/bab4/02-frontend.md` | `src/modules/profil/components/ProfilView.tsx:45-88` |
-| **Cuplikan Kode 4.12** | Penanganan Pintasan Keyboard dan Pencarian Global Ber-debounce | `docs/bab4/02-frontend.md` | `src/components/layout/CommandMenu.tsx:42-88` |
+| **Cuplikan Kode 4.12** | Penanganan Pintasan Keyboard dan Pencarian Global Ber-debounce | `docs/bab4/02-frontend.md` | `src/components/shared/CommandMenu.tsx:42-88` |
 | **Cuplikan Kode 4.13** | Pemetaan Warna Bagan Donat Distribusi Penugasan Hari Ini | `docs/bab4/02-frontend.md` | `src/modules/dashboard/components/AdminDashboardPanels.tsx:32-48` |
 | **Cuplikan Kode 4.14** | Validasi Variabel Lingkungan Terpusat Berbasis Skema Zod | `docs/bab4/03-backend.md` | `src/lib/env.ts:3-58` |
 | **Cuplikan Kode 4.15** | Konfigurasi Header Keamanan HTTP dan Kebijakan CSP Dinamis | `docs/bab4/03-backend.md` | `next.config.ts:10-72` |

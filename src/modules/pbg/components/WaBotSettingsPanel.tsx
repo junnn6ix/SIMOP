@@ -132,7 +132,7 @@ export function WaBotSettingsPanel({
                 )}
               </div>
               <p className="text-xs text-text-secondary mt-1 leading-relaxed">
-                Ketika bot nonaktif atau token belum terpasang di sistem, pengiriman pesan tetap berjalan aman dalam mode <span className="font-semibold text-text-primary">Dry-Run</span> (pencatatan simulasi tanpa memotong kuota gateway).
+                Ketika bot nonaktif atau token belum terpasang di sistem, pengiriman pesan tetap berjalan aman dalam mode <span className="font-semibold text-text-primary">Dry-Run</span> (pencatatan simulasi tanpa memotong kuota). Tagihan berstatus simulasi atau gagal tidak akan memblokir pengiriman nyata saat bot kemudian diaktifkan.
               </p>
             </div>
           </div>

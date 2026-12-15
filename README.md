@@ -258,7 +258,7 @@ Modul pengingat retribusi Persetujuan Bangunan Gedung (PBG) beroperasi secara ot
      FONNTE_TOKEN="token_device_fonnte_anda"
      CRON_SECRET="kunci_rahasia_bearer_token_acak_minimal_32_karakter"
      ```
-   - Catatan: Pada lingkungan production, `CRON_SECRET` wajib diisi demi keamanan *fail-closed*. Jika `FONNTE_TOKEN` belum diatur atau kosong, sistem secara otomatis beralih ke mode **Dry-Run** (simulasi pencatatan di basis data tanpa memotong kuota gateway).
+   - Catatan: Pada lingkungan production, `CRON_SECRET` wajib diisi demi keamanan *fail-closed*. Jika `FONNTE_TOKEN` belum diatur atau kosong, sistem secara otomatis beralih ke mode **Dry-Run** (simulasi pencatatan di basis data tanpa memotong kuota gateway). Status `DRY_RUN` atau `GAGAL` tidak memblokir pengiriman nyata di kemudian hari: ketika bot diaktifkan dengan token Fonnte, tagihan yang sebelumnya tercatat dalam simulasi akan otomatis diklaim ulang dan dikirim secara nyata oleh cron tanpa duplikasi data.
 2. **Aktivasi Antarmuka**:
    - Masuk sebagai Administrator ke halaman `/admin/pbg`.
    - Pilih tab **Pengaturan Bot WA**.
